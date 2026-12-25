@@ -23,6 +23,7 @@ export function SoloGame({ title, questions, onExit, onAgain }: SoloGameProps) {
   const [results, setResults] = useState<Record<string, RoundResult>>({});
   const [now, setNow] = useState(() => Date.now());
   const startedAt = useRef(Date.now());
+  const screen = useRef<HTMLDivElement>(null);
   const { playCorrect, playWrong, playResults } = useGameSounds();
 
   const question = questions[index];
@@ -59,12 +60,14 @@ export function SoloGame({ title, questions, onExit, onAgain }: SoloGameProps) {
     if (finished) playResults();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished]);
-  useEffect(() => window.scrollTo(0, 0), [index]);
+  useEffect(() => {
+    screen.current?.scrollTo(0, 0);
+  }, [index]);
 
   const correct = Object.values(results).filter((r) => r.correct).length;
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-background text-white">
+    <div ref={screen} className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-background text-white">
       <header className="flex items-center gap-4 border-b border-white/10 px-4 py-3 md:px-8">
         <p className="min-w-0 flex-1 truncate font-bold">{title}</p>
         {!finished && <span className="whitespace-nowrap text-white/60">{index + 1} of {questions.length}</span>}
@@ -106,7 +109,7 @@ export function SoloGame({ title, questions, onExit, onAgain }: SoloGameProps) {
           </>
         ) : (
           <>
-            <TimerBar timeLeft={result ? 0 : timeLeft} limitSec={question.timeLimit} />
+            <TimerBar timeLeft={timeLeft} limitSec={question.timeLimit} />
             <h1 className="text-balance text-2xl font-bold leading-snug md:text-4xl">{question.questionText}</h1>
             <div className="grid flex-1 content-end gap-4 md:grid-cols-2 md:content-center">
               {question.options.map((option, i) => (

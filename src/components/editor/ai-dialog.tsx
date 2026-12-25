@@ -48,7 +48,7 @@ export function AiDialog({ open, onOpenChange, maxCount, onQuestions }: AiDialog
 
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto rounded-3xl border-white/10 bg-[#0e0e0e] p-6 text-white">
+      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto rounded-3xl border-white/10 bg-[#0e0e0e] font-display p-6 text-white">
         <DialogTitle className="font-archivo text-2xl font-normal">Write with AI</DialogTitle>
         <DialogDescription className="text-white/60">New questions are added to the end of your quiz.</DialogDescription>
         <form onSubmit={submit} className="space-y-4">

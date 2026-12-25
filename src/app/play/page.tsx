@@ -127,9 +127,9 @@ export default function PlayPage() {
             onChange={(e) => setCustom(e.target.value)}
             maxLength={120}
             placeholder="Volcanoes, 90s cartoons, Python basics"
-            className="h-14 min-w-0 flex-1 rounded-xl bg-white px-5 text-lg text-black outline-none placeholder:text-black/50 focus-visible:ring-4 focus-visible:ring-primary"
+            className="h-14 w-full min-w-0 rounded-xl sm:flex-1 bg-white px-5 text-lg text-black outline-none placeholder:text-black/50 focus-visible:ring-4 focus-visible:ring-primary"
           />
-          <GameButton type="submit" size="lg" disabled={!custom.trim()}>Write my quiz</GameButton>
+          <GameButton type="submit" size="lg" className="shrink-0" disabled={!custom.trim()}>Write my quiz</GameButton>
         </div>
       </form>
 
@@ -150,7 +150,7 @@ export default function PlayPage() {
       </ul>
 
       <Dialog open={!!topic} onOpenChange={(open) => !open && !busy && setTopic(null)}>
-        <DialogContent className="max-w-md rounded-3xl border-white/10 bg-[#0e0e0e] p-6 text-white">
+        <DialogContent className="max-w-md rounded-3xl border-white/10 bg-[#0e0e0e] font-display p-6 text-white">
           <DialogTitle className="break-words pr-6 font-archivo text-2xl font-normal leading-tight">{topic?.name}</DialogTitle>
           <DialogDescription className="text-white/60">
             {topic?.category ? 'Questions come from Open Trivia DB.' : 'Questions are written by AI, so check anything that surprises you.'}

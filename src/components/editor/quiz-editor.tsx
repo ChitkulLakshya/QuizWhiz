@@ -236,7 +236,7 @@ function QuestionCard({ question: q, number, problem, onChange, onUp, onDown, on
             const correct = q.correctOptionIndex === i;
             return (
               <div key={i} className={cn('flex items-center gap-2 rounded-xl p-1.5 ring-1 ring-inset', correct ? 'bg-primary/10 ring-2 ring-primary' : 'bg-white/[0.07] ring-white/15')}>
-                <label className={cn('flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg font-archivo text-lg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary', correct ? 'bg-primary text-black' : 'bg-white/10 hover:bg-white/20')}>
+                <label className={cn('relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg font-archivo text-lg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary', correct ? 'bg-primary text-black' : 'bg-white/10 hover:bg-white/20')}>
                   <input type="radio" name={`${id}-correct`} checked={correct} onChange={() => onChange((x) => ({ ...x, correctOptionIndex: i }))} className="sr-only" />
                   <span className="sr-only">Correct answer: </span>{letter(i)}
                 </label>

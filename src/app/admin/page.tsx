@@ -121,7 +121,7 @@ function Dashboard({ user }: { user: User }) {
       )}
 
       <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
-        <AlertDialogContent className="rounded-3xl border-white/10 bg-[#0e0e0e] text-white">
+        <AlertDialogContent className="font-display rounded-3xl border-white/10 bg-[#0e0e0e] text-white">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-2xl">Delete "{deleting?.title}"?</AlertDialogTitle>
             <AlertDialogDescription className="text-base text-white/70">Its questions, players and results are deleted too. This can't be undone.</AlertDialogDescription>

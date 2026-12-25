@@ -12,7 +12,7 @@ export function MobileHome() {
   const router = useRouter();
   const [code, setCode] = useState('');
   return (
-    <main className="flex min-h-[calc(100dvh-6rem)] flex-col gap-4 bg-background px-5 pb-6 pt-8 text-white">
+    <main className="flex min-h-[calc(100dvh-6rem)] font-display flex-col gap-4 bg-background px-5 pb-6 pt-8 text-white">
       <div className="flex items-center gap-2">
         <Image src="/logo.png" alt="" width={36} height={36} className="rounded-lg" />
         <span className="text-xl font-bold">Quiz<span className="text-primary">Whiz</span></span>

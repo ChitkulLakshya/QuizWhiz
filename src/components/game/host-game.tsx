@@ -254,6 +254,7 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
                       key={i}
                       index={i}
                       text={option}
+                      className="md:min-h-36 lg:min-h-44"
                       onSelect={me ? () => submitAnswer(quiz.id, uid, index, i).catch(() => toast({ variant: 'destructive', title: "Your answer didn't go through" })) : undefined}
                       disabled={!answersOpen || myChoice !== undefined}
                       state={myChoice === undefined ? 'idle' : myChoice === i ? 'chosen' : 'dimmed'}
