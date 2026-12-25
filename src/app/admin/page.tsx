@@ -1,231 +1,141 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { PlusCircle, PlayCircle, Clock, BarChartHorizontal, Trash2, Power, Terminal, ShieldAlert, Activity, Search } from 'lucide-react';
-import { getQuizzes, deleteQuiz } from '@/lib/firebase-service';
-import { Quiz } from '@/types/quiz';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { signOut, type User } from 'firebase/auth';
+import { BarChart3, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { auth } from '@/firebase';
-import clsx from 'clsx';
+import { deleteQuiz, getMyQuizzes } from '@/lib/firebase-service';
+import { useToast } from '@/hooks/use-toast';
+import type { Quiz } from '@/types/quiz';
+import { RequireHost } from '@/components/require-host';
+import { GameButton, GameLink, Loading } from '@/components/game/parts';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
-export default function AdminDashboard() {
+const STATUS: Record<Quiz['status'], { label: string; action: string; className: string }> = {
+  draft: { label: 'Ready to host', action: 'Host', className: 'bg-white/10 text-white' },
+  lobby: { label: 'Lobby open', action: 'Open lobby', className: 'bg-magenta text-white' },
+  active: { label: 'Live now', action: 'Return to game', className: 'bg-magenta text-white' },
+  completed: { label: 'Finished', action: 'See results', className: 'bg-white/10 text-white' },
+};
+
+export default function DashboardPage() {
+  return <RequireHost>{(user) => <Dashboard user={user} />}</RequireHost>;
+}
+
+function Dashboard({ user }: { user: User }) {
   const router = useRouter();
-  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
+  const { toast } = useToast();
+  const [quizzes, setQuizzes] = useState<Quiz[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [search, setSearch] = useState('');
+  const [deleting, setDeleting] = useState<Quiz | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setUser(user);
-        loadQuizzes(user.uid);
-      } else {
-        setQuizzes([]);
-        setLoading(false);
-        router.push('/login');
-      }
+    getMyQuizzes(user.uid).then(setQuizzes, (error) => {
+      console.error('Could not load quizzes', error);
+      setFailed(true);
     });
-    return () => unsubscribe();
-  }, [router]);
+  }, [user.uid]);
 
-  const loadQuizzes = async (userId: string) => {
+  const remove = async (quiz: Quiz) => {
+    setDeleting(null);
     try {
-      const quizData = await getQuizzes(userId);
-      setQuizzes(quizData);
+      await deleteQuiz(quiz.id);
+      setQuizzes((all) => all?.filter((q) => q.id !== quiz.id) ?? null);
+      toast({ title: 'Quiz deleted' });
     } catch (error) {
-      console.error('Error loading quizzes:', error);
-    } finally {
-      setLoading(false);
+      console.error('Delete failed', error);
+      toast({ variant: 'destructive', title: "The quiz wasn't deleted", description: 'Check your connection and try again.' });
     }
   };
 
-  const handleDelete = async (quizId: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!confirm('Are you sure you want to delete this? This action cannot be undone.')) return;
+  if (failed) {
+    return (
+      <main className="mx-auto max-w-xl px-6 py-24 text-center text-white">
+        <h1 className="font-archivo text-3xl">Your quizzes didn't load</h1>
+        <GameButton size="lg" className="mt-6" onClick={() => window.location.reload()}>Try again</GameButton>
+      </main>
+    );
+  }
+  if (!quizzes) return <Loading label="Loading your quizzes" />;
 
-    try {
-      await deleteQuiz(quizId);
-      setQuizzes(quizzes.filter(q => q.id !== quizId));
-    } catch (error) {
-      console.error('Error deleting quiz:', error);
-      alert('PURGE FAILED');
-    }
-  };
-
-  const handleLogout = async () => {
-    await signOut(auth);
-    router.push('/');
-  };
+  const term = search.trim().toLowerCase();
+  const shown = quizzes.filter((q) => !term || q.title.toLowerCase().includes(term) || q.code?.includes(term));
 
   return (
-    <div className="min-h-screen w-full bg-[#050505] font-display text-white relative overflow-hidden flex flex-col pb-20 md:pb-0">
-
-      {/* Background Noise & Scanlines */}
-      <div className="fixed inset-0 pointer-events-none opacity-20 z-0 mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E")` }}></div>
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-10" style={{
-        background: 'linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2))',
-        backgroundSize: '100% 4px'
-      }}></div>
-
-      {/* Command Deck Header */}
-      <header className="sticky top-0 z-50 bg-[#050505]/90 backdrop-blur-md border-b border-[#222]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-[#ccff00] flex items-center justify-center text-black rounded-sm shadow-[0_0_10px_rgba(204,255,0,0.5)]">
-              <Terminal className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-black uppercase tracking-tighter text-white leading-none">Admin Dashboard</h1>
-              <div className="flex items-center gap-2 mt-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-[#ccff00] animate-pulse"></div>
-                <span className="text-[10px] font-mono text-[#ccff00] tracking-widest uppercase">Online</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden md:flex flex-col items-end mr-4">
-              <span className="text-[10px] text-gray-500 font-mono uppercase tracking-widest">Admin User</span>
-              <span className="text-xs text-white font-mono">{user?.email?.split('@')[0]}</span>
-            </div>
-            <Button
-              variant="ghost"
-              onClick={handleLogout}
-              className="text-red-500 hover:text-red-400 hover:bg-red-500/10 font-mono uppercase text-xs tracking-wider gap-2"
-            >
-              <Power className="w-4 h-4" />
-              <span className="hidden sm:inline">Log Out</span>
-            </Button>
-          </div>
+    <main className="mx-auto w-full max-w-6xl px-5 pb-12 text-white md:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <h1 className="font-archivo text-4xl md:text-6xl">Your quizzes</h1>
+          <p className="mt-2 text-white/60">
+            Signed in as {user.displayName || user.email}.{' '}
+            <button onClick={() => signOut(auth).then(() => router.push('/'))} className="font-bold text-white underline underline-offset-4 hover:text-primary">Sign out</button>
+          </p>
         </div>
-      </header>
+        <GameLink href="/host/create" size="lg"><Plus aria-hidden className="h-5 w-5" /> New quiz</GameLink>
+      </div>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8 relative z-10">
-
-        {/* Actions Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10">
-          <div className="relative w-full sm:w-auto">
-            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-600" />
-            </div>
-            <input
-              type="text"
-              placeholder="Search Quizzes..."
-              className="w-full sm:w-64 bg-[#0a0a0a] border border-[#333] pl-10 pr-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#ccff00] focus:shadow-[0_0_10px_rgba(204,255,0,0.2)] transition-all uppercase placeholder:text-gray-700"
-            />
+      {quizzes.length === 0 ? (
+        <section className="mt-10 rounded-3xl bg-primary p-8 text-black md:p-12">
+          <h2 className="font-archivo text-3xl md:text-4xl">Make your first quiz</h2>
+          <p className="mt-3 max-w-prose text-lg">Write a few questions, or paste your notes and let the AI draft them. You'll get a code to share as soon as you host.</p>
+          <GameLink href="/host/create" size="lg" variant="dark" className="mt-7">Create a quiz</GameLink>
+        </section>
+      ) : (
+        <>
+          <div className="relative mt-8 max-w-md">
+            <Search aria-hidden className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/60" />
+            <input type="search" aria-label="Search your quizzes" placeholder="Search by title or code" value={search} onChange={(e) => setSearch(e.target.value)} className="h-12 w-full rounded-xl bg-white/[0.07] pl-12 pr-4 outline-none ring-1 ring-inset ring-white/15 placeholder:text-white/60 focus-visible:ring-2 focus-visible:ring-primary" />
           </div>
-
-          <Link href="/admin/create" className="w-full sm:w-auto">
-            <button className="w-full sm:w-auto group relative h-10 px-6 bg-[#ccff00] flex items-center justify-center gap-2 overflow-hidden">
-              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-              <PlusCircle className="w-4 h-4 text-black relative z-10" />
-              <span className="text-black font-bold uppercase tracking-widest text-xs relative z-10">CREATE QUIZ</span>
-            </button>
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 space-y-6 opacity-80">
-            <div className="relative flex items-center justify-center">
-              <div className="absolute w-16 h-16 border-4 border-[#ccff00]/30 rounded-full animate-ping"></div>
-              <div className="absolute w-12 h-12 border-2 border-[#ccff00] rounded-full animate-spin border-t-transparent"></div>
-              <Terminal className="w-6 h-6 text-[#ccff00]" />
-            </div>
-            <p className="text-[#ccff00] font-mono text-xs animate-pulse uppercase tracking-[0.2em]">Loading...</p>
-          </div>
-        ) : quizzes.length === 0 ? (
-          <div className="border border-dashed border-[#333] bg-[#0a0a0a] rounded-lg p-12 text-center flex flex-col items-center gap-4">
-            <ShieldAlert className="w-12 h-12 text-gray-600" />
-            <div className="space-y-1">
-              <h3 className="text-white font-bold uppercase tracking-wider">No Quizzes Found</h3>
-              <p className="text-gray-500 font-mono text-xs">No active quizzes found.</p>
-            </div>
-            <Link href="/admin/create">
-              <Button variant="outline" className="border-[#ccff00] text-[#ccff00] hover:bg-[#ccff00] hover:text-black font-mono uppercase text-xs">
-                Create First Quiz
-              </Button>
-            </Link>
-          </div>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {quizzes.map((quiz) => (
-              <div
-                key={quiz.id}
-                className="group relative bg-[#0a0a0a] border border-[#333] hover:border-[#ccff00] transition-colors duration-300 overflow-hidden"
-              >
-                {/* Corner Accents */}
-                <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-[#ccff00] opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-[#ccff00] opacity-0 group-hover:opacity-100 transition-opacity"></div>
-
-                <CardContent className="p-6 space-y-6">
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-start">
-                      <div className="bg-[#111] px-2 py-1 border border-[#333] text-[10px] font-mono text-gray-400 uppercase tracking-wider">
-                        Code: {quiz.code}
-                      </div>
-                      <div className={clsx(
-                        "w-2 h-2 rounded-full",
-                        (quiz.status === 'lobby' || quiz.status === 'active') ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" : "bg-yellow-500"
-                      )}></div>
-                    </div>
-                    <h3 className="text-xl font-bold uppercase tracking-tight text-white group-hover:text-[#ccff00] transition-colors truncate">
-                      {quiz.title}
-                    </h3>
+          {shown.length === 0 && <p className="mt-10 text-lg text-white/60">No quiz matches "{search}".</p>}
+          <ul className="mt-6 space-y-3">
+            {shown.map((quiz) => {
+              const status = STATUS[quiz.status] ?? STATUS.draft;
+              const played = quiz.status === 'completed' || quiz.status === 'active';
+              return (
+                <li key={quiz.id} className="flex flex-col gap-4 rounded-3xl bg-[#0e0e0e] p-5 ring-1 ring-inset ring-white/10 md:flex-row md:items-center">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="break-words text-xl font-bold">{quiz.title}</h2>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-white/60">
+                      <span className={`rounded-lg px-2.5 py-1 text-sm font-bold ${status.className}`}>{status.label}</span>
+                      {quiz.questionCount !== undefined && <span>{quiz.questionCount} {quiz.questionCount === 1 ? 'question' : 'questions'}</span>}
+                      <span>Code <span className="font-mono font-bold text-white">{quiz.code}</span></span>
+                      {quiz.createdAt > 0 && <span>{new Date(quiz.createdAt).toLocaleDateString()}</span>}
+                    </p>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-4 border-t border-[#222] pt-4">
-                    <div className="space-y-1">
-                      <span className="text-[10px] text-gray-600 font-mono uppercase block">Created</span>
-                      <div className="flex items-center gap-1.5 text-xs text-gray-300">
-                        <Clock className="w-3 h-3 text-[#ccff00]" />
-                        {new Date(quiz.createdAt).toLocaleDateString()}
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <span className="text-[10px] text-gray-600 font-mono uppercase block">State</span>
-                      <span className="text-xs text-gray-300 uppercase">{quiz.status}</span>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    {quiz.status !== 'active' && <RowLink href={`/host/create?quizId=${quiz.id}`} label={`Edit ${quiz.title}`}><Pencil className="h-5 w-5" /></RowLink>}
+                    {played && <RowLink href={`/host/report?quizId=${quiz.id}`} label={`Report for ${quiz.title}`}><BarChart3 className="h-5 w-5" /></RowLink>}
+                    <button aria-label={`Delete ${quiz.title}`} title="Delete" onClick={() => setDeleting(quiz)} className="flex h-11 w-11 items-center justify-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white"><Trash2 className="h-5 w-5" /></button>
+                    <GameLink href={`/play/game?quizId=${quiz.id}`} className="ml-auto min-w-32">{status.action}</GameLink>
                   </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
 
-                  <div className="flex items-center justify-between gap-2 pt-2">
-                    <div className="flex gap-2">
-                      <Link href={`/admin/quiz/${quiz.id}/edit`}>
-                        <button className="h-8 px-3 border border-[#333] hover:border-white hover:bg-white hover:text-black text-xs font-mono uppercase transition-colors">
-                          Edit
-                        </button>
-                      </Link>
-                      <Link href={`/admin/quiz/${quiz.id}/leaderboard`}>
-                        <button className="h-8 px-3 border border-[#333] hover:border-blue-400 hover:text-blue-400 text-xs font-mono uppercase transition-colors flex items-center gap-1">
-                          <BarChartHorizontal className="w-3 h-3" />
-                        </button>
-                      </Link>
-                    </div>
-
-                    <div className="flex gap-2">
-                      <Link href={`/admin/quiz/${quiz.id}/control`}>
-                        <button className="h-8 px-3 bg-[#ccff00] text-black hover:bg-[#bbee00] text-xs font-bold uppercase overflow-hidden flex items-center gap-1">
-                          <PlayCircle className="w-3 h-3" />
-                          Clear
-                        </button>
-                      </Link>
-                      <button
-                        onClick={(e) => handleDelete(quiz.id, e)}
-                        className="h-8 w-8 flex items-center justify-center border border-red-900/30 text-red-900 hover:bg-red-900 hover:text-white transition-colors"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                </CardContent>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+      <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent className="font-display rounded-3xl border-white/10 bg-[#0e0e0e] text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl">Delete "{deleting?.title}"?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-white/70">Its questions, players and results are deleted too. This can't be undone.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-3">
+            <AlertDialogCancel className="min-h-11 rounded-xl">Keep quiz</AlertDialogCancel>
+            <AlertDialogAction className="min-h-11 rounded-xl bg-magenta text-white hover:bg-magenta hover:brightness-110" onClick={() => deleting && remove(deleting)}>Delete quiz</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </main>
   );
+}
+
+function RowLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  return <Link href={href} aria-label={label} title={label.split(' ')[0]} className="flex h-11 w-11 items-center justify-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white">{children}</Link>;
 }

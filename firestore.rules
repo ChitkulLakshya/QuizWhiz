@@ -1,61 +1,90 @@
 rules_version = '2';
+
+// The host's browser referees the game (see src/lib/game/engine.ts). Players
+// never see the answer key and can write nothing except their own answer to
+// the question that is open right now.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Quizzes Collection
-     * - Create: Allow any authenticated user (Anonymous included).
-     * - Update/Delete: Only the owner.
-     * - Read: Public (Allow anyone to view/join).
-     */
+    function signedIn() {
+      return request.auth != null;
+    }
+
     match /quizzes/{quizId} {
-      allow read: if true;
-      allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
-    }
-
-    /**
-     * @description Participants Subcollection
-     * - Stores players joining a quiz.
-     * - Requirement: "Allow anyone to create/read".
-     * - Since players join via code without necessarily being signed up (guest join),
-     *   we allow public write access here implicitly for "joining" and "submitting answers".
-     */
-    match /quizzes/{quizId}/participants/{participantId} {
-      allow read: if true;
-      allow write: if request.auth != null && (
-        request.auth.uid == participantId ||
-        request.auth.uid == get(/databases/$(database)/documents/quizzes/$(quizId)).data.ownerId
-      );
-      match /scores/{scoreId} {
-        allow read, create, update: if true;
+      function quiz() {
+        return get(/databases/$(database)/documents/quizzes/$(quizId)).data;
       }
-    }
+      function isHost() {
+        return signedIn() && quiz().ownerId == request.auth.uid;
+      }
 
-    /**
-     * @description Questions Subcollection
-     * - Read: Public (so client can render game).
-     * - Write: Only Owner/Admin? The user didn't specifying "questions" rules update, 
-     *   but logically the Creator (Host) needs to write questions on start.
-     *   Since Quizzes Rule is "Owner Update", we should extend that here.
-     *   But wait, the user's "createQuickGame" writes questions to subcollection.
-     *   So the Host needs Create access to questions.
-     */
-    match /quizzes/{quizId}/questions/{questionId} {
-       allow read: if true;
-       
-       allow create, update, delete: if request.auth != null && 
-         get(/databases/$(database)/documents/quizzes/$(quizId)).data.ownerId == request.auth.uid;
-    }
-    match /admins/{adminId} {
-      allow read: if request.auth.token.email != null && resource.data.email == request.auth.token.email;
-      allow create: if request.auth.token.email != null
-        && request.resource.data.email == request.auth.token.email
-        && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-    }
-    match /roles_admin/{userId} {
-        allow read: if request.auth != null && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-        allow write: if false; 
+      allow get: if true;
+      // Hosts list their own quizzes; everyone else may only look up one code.
+      allow list: if (signedIn() && resource.data.ownerId == request.auth.uid)
+                  || request.query.limit <= 1;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn()
+                    && resource.data.ownerId == request.auth.uid
+                    && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Contains the answer key: host only.
+      match /questions/{questionId} {
+        allow read, write: if isHost();
+      }
+
+      match /participants/{uid} {
+        function isSelf() {
+          return signedIn() && request.auth.uid == uid;
+        }
+
+        function validJoin() {
+          let p = request.resource.data;
+          let q = quiz();
+          return p.keys().hasOnly(['quizId', 'name', 'avatar', 'joinedAt', 'totalScore', 'currentStreak', 'answers'])
+            && p.name is string && p.name.size() >= 1 && p.name.size() <= 20
+            && p.avatar is string && p.avatar.size() <= 16
+            && p.joinedAt == request.time
+            && p.totalScore == 0 && p.currentStreak == 0 && p.answers.size() == 0
+            && (q.status == 'lobby'
+              || (q.status == 'active' && q.get('settings', {}).get('lateJoin', true)));
+        }
+
+        function changedKeys() {
+          return request.resource.data.diff(resource.data).affectedKeys();
+        }
+
+        // Used to measure the difference between device and server clocks.
+        function isPing() {
+          return changedKeys().hasOnly(['pingAt']) && request.resource.data.pingAt == request.time;
+        }
+
+        // One answer, to the open question, inside the time limit, never changed.
+        function isAnswer() {
+          let q = quiz();
+          let index = string(q.currentQuestionIndex);
+          let before = resource.data;
+          let after = request.resource.data;
+          let graceMs = 1500; // keep in step with GRACE_MS in scoring.ts
+          return changedKeys().hasOnly(['answers', 'answeredAt'])
+            && q.status == 'active' && q.phase == 'question'
+            && request.time >= q.questionStartedAt + duration.value(q.leadMs - 500, 'ms')
+            && request.time <= q.questionStartedAt
+                 + duration.value(q.leadMs + q.live.timeLimit * 1000 + graceMs, 'ms')
+            && !(index in before.answers)
+            && after.answers.diff(before.answers).affectedKeys().hasOnly([index])
+            && after.answers[index] is int
+            && after.answers[index] >= 0
+            && after.answers[index] < q.live.options.size()
+            && after.answeredAt.diff(before.get('answeredAt', {})).affectedKeys().hasOnly([index])
+            && after.answeredAt[index] == request.time;
+        }
+
+        allow read: if isSelf() || isHost();
+        allow create: if isSelf() && validJoin();
+        allow update: if isHost() || (isSelf() && (isPing() || isAnswer()));
+        allow delete: if isHost();
+      }
     }
   }
 }

@@ -1,17 +1,23 @@
 import { NextResponse } from 'next/server';
-import { sendGmail, getSheetsClient, readTemplate } from '@/lib/server-utils';
+import { escapeHtml, isEmail, sendGmail, getSheetsClient, readTemplate } from '@/lib/server-utils';
 
 export async function POST(request: Request) {
     try {
-        const { name, email, phone } = await request.json();
+        const body = await request.json();
+        if (!isEmail(body.email)) {
+            return NextResponse.json({ error: 'A valid email is required' }, { status: 400 });
+        }
+        const email = body.email;
+        const name = escapeHtml(body.name, 100);
+        const phone = body.phone ? String(body.phone).slice(0, 30) : '';
 
         // 1. Admin notification (fire and forget - but in serverless we catch it)
         const adminEmail = process.env.ADMIN_EMAIL || 'consolemaster.app@gmail.com';
         let adminHtml = readTemplate('newUser');
         if (adminHtml) {
             adminHtml = adminHtml
-                .replace(/{{USER_NAME}}/g, name)
-                .replace(/{{USER_EMAIL}}/g, email)
+                .replace(/{{USER_NAME}}/g, () => name)
+                .replace(/{{USER_EMAIL}}/g, () => email)
                 .replace(/{{SIGNUP_TIMESTAMP}}/g, new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))
                 .replace(/{{USER_ID}}/g, Math.random().toString(36).substr(2, 9).toUpperCase());
         } else {
@@ -39,9 +45,10 @@ export async function POST(request: Request) {
         await sheets.spreadsheets.values.append({
             spreadsheetId: GOOGLE_SHEET_ID,
             range: 'Sheet1!A:D',
-            valueInputOption: 'USER_ENTERED',
+            // RAW keeps a name such as "=IMPORTXML(...)" from running as a formula.
+            valueInputOption: 'RAW',
             requestBody: {
-                values: [[name, email, phone || 'N/A', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })]],
+                values: [[String(body.name ?? '').slice(0, 100), email, phone || 'N/A', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })]],
             },
         });
 

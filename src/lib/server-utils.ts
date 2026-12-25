@@ -15,6 +15,17 @@ const GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY = process.env.GOOGLE_SERVICE_ACCOUNT_PR
 const hasOAuthCreds = !!(GMAIL_CLIENT_ID && GMAIL_CLIENT_SECRET && GMAIL_REFRESH_TOKEN);
 const hasServiceAccountCreds = !!(GOOGLE_SERVICE_ACCOUNT_EMAIL && GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY);
 
+// ─── Input safety ───────────────────────────────────────────────────
+/** Everything put into an email comes from a stranger's browser. */
+export const escapeHtml = (value: unknown, max = 2000) =>
+    String(value ?? '').slice(0, max).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export const isEmail = (value: unknown): value is string =>
+    typeof value === 'string' && value.length <= 254 && /^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/.test(value);
+
+/** A line break here would let the sender add their own email headers. */
+const headerValue = (value: string) => value.replace(/[\r\n]+/g, ' ');
+
 // ─── Gmail API Sender ───────────────────────────────────────────────
 export async function sendGmail({ to, subject, text, html }: { to: string; subject: string; text?: string; html?: string }) {
     if (!hasOAuthCreds || !GMAIL_USER) {
@@ -39,8 +50,8 @@ export async function sendGmail({ to, subject, text, html }: { to: string; subje
         const gmail = google.gmail({ version: 'v1', auth: oAuth2Client });
         const mimeMessage = [
             `From: QuizWhiz <${GMAIL_USER}>`,
-            `To: ${to}`,
-            `Subject: ${subject}`,
+            `To: ${headerValue(to)}`,
+            `Subject: ${headerValue(subject)}`,
             'MIME-Version: 1.0',
             'Content-Type: text/html; charset=utf-8',
             '',

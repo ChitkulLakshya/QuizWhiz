@@ -1,19 +1,20 @@
 import { NextResponse } from 'next/server';
-import { sendGmail, readTemplate } from '@/lib/server-utils';
+import { escapeHtml, isEmail, sendGmail, readTemplate } from '@/lib/server-utils';
 
 export async function POST(request: Request) {
     try {
-        const { email, name } = await request.json();
+        const { email, name: rawName } = await request.json();
+        const name = escapeHtml(rawName, 50);
 
-        if (!email) {
-            return NextResponse.json({ error: 'Missing email' }, { status: 400 });
+        if (!isEmail(email)) {
+            return NextResponse.json({ error: 'A valid email is required' }, { status: 400 });
         }
 
         let htmlContent = readTemplate('welcome');
         if (htmlContent) {
-            htmlContent = htmlContent.replace('{{USER_NAME}}', name || 'Agent');
+            htmlContent = htmlContent.replace('{{USER_NAME}}', () => name || 'there');
         } else {
-            htmlContent = `<h3>Welcome to QuizWhiz, ${name || 'Agent'}!</h3><p>Get ready for the ultimate cyberpunk quiz experience.</p>`;
+            htmlContent = `<h3>Welcome to QuizWhiz, ${name || 'there'}!</h3><p>Your account is ready.</p>`;
         }
 
         const result = await sendGmail({

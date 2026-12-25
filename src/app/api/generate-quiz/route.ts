@@ -1,44 +1,45 @@
-
-import { generateQuizQuestions } from '@/ai/flows/generate-quiz-questions';
 import { NextResponse } from 'next/server';
-const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-};
+import { GenerateInput, generateQuizQuestions } from '@/ai/flows/generate-quiz-questions';
+import { verifyIdToken } from '@/lib/verify-id-token';
 
-export async function OPTIONS() {
-    return NextResponse.json({}, { headers: corsHeaders });
+export const maxDuration = 60;
+
+// The Android and desktop apps call this from another origin.
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+};
+const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers: cors });
+
+/** Per-instance limit: enough to stop one client draining the AI quota. */
+const LIMIT = 8;
+const WINDOW_MS = 60_000;
+const recent = new Map<string, number[]>();
+function isRateLimited(uid: string) {
+  const now = Date.now();
+  const hits = (recent.get(uid) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.size > 5000) recent.clear();
+  recent.set(uid, [...hits, now]);
+  return hits.length >= LIMIT;
+}
+
+export function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: cors });
 }
 
 export async function POST(request: Request) {
-    try {
-        const body = await request.json();
-        const { subject, topic, skillLevel = 'medium', numberOfQuestions = 10 } = body;
-        const finalSubject = subject || topic;
+  const uid = await verifyIdToken(request.headers.get('authorization'));
+  if (!uid) return reply({ error: 'Your session has expired. Refresh the page and try again.' }, 401);
+  if (isRateLimited(uid)) return reply({ error: 'Too many requests. Wait a minute and try again.' }, 429);
 
-        if (!finalSubject) {
-            return NextResponse.json(
-                { error: 'Subject or Topic is required' },
-                { status: 400, headers: corsHeaders }
-            );
-        }
+  const input = GenerateInput.safeParse(await request.json().catch(() => null));
+  if (!input.success) return reply({ error: input.error.issues[0]?.message ?? 'Invalid request.' }, 400);
 
-        console.log(`🤖 Generating AI quiz for subject: ${finalSubject} (${skillLevel}, ${numberOfQuestions} questions)`);
-
-        const output = await generateQuizQuestions({
-            subject: finalSubject,
-            skillLevel: skillLevel,
-            numberOfQuestions: numberOfQuestions,
-        });
-
-        return NextResponse.json({ success: true, data: output.questions }, { headers: corsHeaders });
-    } catch (error: any) {
-        console.error('❌ Error generating quiz:', error);
-        console.error('❌ Detailed Error Message:', error.message);
-        return NextResponse.json(
-             { error: error.message || 'Failed to generate quiz' },
-             { status: 500, headers: corsHeaders }
-        );
-    }
+  try {
+    return reply({ questions: await generateQuizQuestions(input.data) });
+  } catch (error) {
+    console.error('Quiz generation failed:', error);
+    return reply({ error: 'The AI service is unavailable right now. Try again, or add questions yourself.' }, 502);
+  }
 }

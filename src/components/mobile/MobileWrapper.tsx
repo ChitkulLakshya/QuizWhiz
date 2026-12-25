@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import MobileOnboarding from "./MobileOnboarding";
+import { isFullScreen } from "@/components/nav-items";
 
 import { StatusBar, Style } from '@capacitor/status-bar';
 
@@ -13,12 +14,14 @@ export default function MobileWrapper({ children }: { children: React.ReactNode 
     const pathname = usePathname();
     const [isMobile, setIsMobile] = useState(false);
     const [isOnboardingComplete, setIsOnboardingComplete] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
+    // Only the packaged app waits, to decide whether to show onboarding.
+    const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
         const checkPlatform = async () => {
             if (Capacitor.isNativePlatform()) {
                 setIsMobile(true);
+                setIsLoading(true);
                 try {
                     await StatusBar.setStyle({ style: Style.Dark });
                     await StatusBar.setOverlaysWebView({ overlay: true });
@@ -49,7 +52,7 @@ export default function MobileWrapper({ children }: { children: React.ReactNode 
         );
     }
     return (
-        <div className={clsx("min-h-screen", pathname !== '/' && "pt-24")}>
+        <div className={clsx("min-h-[100dvh]", !isFullScreen(pathname) && "pb-24 md:pb-0", !isFullScreen(pathname) && pathname !== '/' && "pt-8 md:pt-24", pathname !== '/' && "font-display")}>
             {children}
         </div>
     );

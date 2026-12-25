@@ -1,24 +1,28 @@
 import { NextResponse } from 'next/server';
-import { sendGmail, readTemplate } from '@/lib/server-utils';
+import { escapeHtml, isEmail, sendGmail, readTemplate } from '@/lib/server-utils';
 
 export async function POST(request: Request) {
     try {
-        const { name, email, subject, message, category } = await request.json();
-
-        if (!email || !message || !subject) {
+        const body = await request.json();
+        if (!isEmail(body.email) || !body.message || !body.subject) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
         }
+        const email = body.email;
+        const name = escapeHtml(body.name, 100);
+        const subject = escapeHtml(body.subject, 100);
+        const message = escapeHtml(body.message);
+        const category = escapeHtml(body.category, 50);
 
         const adminEmail = process.env.ADMIN_EMAIL || 'consolemaster.app@gmail.com';
 
         let htmlContent = readTemplate('support');
         if (htmlContent) {
             htmlContent = htmlContent
-                .replace(/{{USER_NAME}}/g, name || 'Unknown User')
-                .replace(/{{USER_EMAIL}}/g, email)
-                .replace(/{{CATEGORY}}/g, category || 'General')
-                .replace(/{{SUBJECT}}/g, subject)
-                .replace(/{{MESSAGE}}/g, message.replace(/\n/g, '<br>'))
+                .replace(/{{USER_NAME}}/g, () => name || 'Unknown User')
+                .replace(/{{USER_EMAIL}}/g, () => email)
+                .replace(/{{CATEGORY}}/g, () => category || 'General')
+                .replace(/{{SUBJECT}}/g, () => subject)
+                .replace(/{{MESSAGE}}/g, () => message.replace(/\n/g, '<br>'))
                 .replace(/{{TIMESTAMP}}/g, new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
         } else {
             htmlContent = `
@@ -33,7 +37,7 @@ export async function POST(request: Request) {
 
         const result = await sendGmail({
             to: adminEmail,
-            subject: `[Support] ${subject}`,
+            subject: `[Support] ${String(body.subject).slice(0, 100)}`,
             text: `Support request from ${name} (${email}):\n\nCategory: ${category || 'General'}\nSubject: ${subject}\n\n${message}`,
             html: htmlContent,
         });

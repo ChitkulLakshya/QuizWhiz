@@ -1,625 +1,205 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Settings, User, Shield, Monitor, Volume2, LogOut, Headphones, Send, CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { auth } from '@/firebase';
-import { deleteUser, signOut, updateProfile } from 'firebase/auth';
-import { sendOtp, sendSupportEmail } from '@/app/actions/auth-actions';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { deleteUser, signOut, updateProfile, type User } from 'firebase/auth';
+import { auth } from '@/firebase';
+import { sendSupportEmail } from '@/app/actions/auth-actions';
+import { deleteQuiz, getMyQuizzes } from '@/lib/firebase-service';
+import { getPreference, setPreference } from '@/lib/preferences';
+import { useUser } from '@/hooks/use-user';
+import { useToast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
+import { GameButton, GameLink, Loading, Panel } from '@/components/game/parts';
+
+const FIELD = 'mt-2 w-full rounded-xl bg-white/[0.07] px-4 font-normal outline-none ring-1 ring-inset ring-white/15 focus-visible:ring-2 focus-visible:ring-primary [&>option]:bg-[#141414]';
+/** Firebase refuses to delete an account that signed in longer ago than this. */
+const RECENT_LOGIN_MS = 4 * 60 * 1000;
+
 export default function SettingsPage() {
-    return (
-        <div className="min-h-screen bg-[#050505] text-white p-6 pb-24">
-            <div className="w-full max-w-md md:max-w-5xl mx-auto space-y-8 md:space-y-0 md:grid md:grid-cols-12 md:gap-12">
-
-                {/* Header - Spans full width on mobile, left col on desktop */}
-                <div className="md:col-span-12 flex items-center gap-4 mb-8">
-                    <div className="p-3 bg-[#ccff00]/10 border border-[#ccff00]/20">
-                        <Settings className="w-6 h-6 text-[#ccff00]" />
-                    </div>
-                    <div>
-                        <h1 className="text-2xl font-black uppercase tracking-tighter">Settings</h1>
-                        <p className="text-xs text-gray-500 font-mono">USER_ID: GUEST_01</p>
-                    </div>
-                </div>
-
-                {/* Left Column (Desktop) */}
-                <div className="md:col-span-7 space-y-8">
-                    {/* Section: Profile */}
-                    <UserProfileSection />
-
-                    {/* Section: Preferences */}
-                    <div className="space-y-4">
-                        <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500 mb-2">Preferences</h2>
-                        <div className="bg-[#0a0a0a] border border-[#222] p-4 space-y-6">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <Volume2 className="w-4 h-4 text-gray-400" />
-                                    <Label htmlFor="sfx" className="uppercase text-xs font-bold">Sound Effects</Label>
-                                </div>
-                                <Switch id="sfx" defaultChecked />
-                            </div>
-
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <Monitor className="w-4 h-4 text-gray-400" />
-                                    <Label htmlFor="haptics" className="uppercase text-xs font-bold">Haptic Feedback</Label>
-                                </div>
-                                <Switch id="haptics" defaultChecked />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Section: Customer Service */}
-                    <CustomerServiceSection />
-                </div>
-
-                {/* Right Column (Desktop) */}
-                <div className="md:col-span-5 space-y-8">
-                    {/* Section: Application Download */}
-                    <DownloadSection />
-
-                    {/* Section: System */}
-                    <div className="space-y-4">
-                        <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500 mb-2">App Settings</h2>
-                        <div className="bg-[#0a0a0a] border border-[#222] p-4 space-y-2">
-                            <Button variant="ghost" className="w-full justify-start text-red-500 hover:text-red-400 hover:bg-red-500/10 uppercase text-xs font-bold tracking-wider h-12">
-                                <LogOut className="w-4 h-4 mr-3" />
-                                Disconnect Session
-                            </Button>
-
-                            <DeleteAccountSection />
-                            <div className="pt-2 border-t border-[#222] text-center">
-                                <p className="text-[10px] text-gray-700 font-mono">VERSION: 2.1.0_PROD</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div >
-    );
+  const user = useUser();
+  if (user === undefined) return <Loading />;
+  const account = user && !user.isAnonymous ? user : null;
+  return (
+    <main className="mx-auto w-full max-w-5xl px-5 pb-12 text-white md:px-8">
+      <h1 className="font-archivo text-4xl md:text-6xl">Settings</h1>
+      <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
+        <div className="space-y-6">
+          {account ? (
+            <Account user={account} />
+          ) : (
+            <Panel title="You're playing as a guest">
+              <p className="mb-5 text-white/70">Sign in to save quizzes and see reports on any device.</p>
+              <GameLink href="/login?redirect=/settings">Sign in</GameLink>
+            </Panel>
+          )}
+          <Preferences />
+        </div>
+        <div className="space-y-6">
+          <Support user={account} />
+          {account && <DeleteAccount user={account} />}
+        </div>
+      </div>
+      <nav aria-label="More" className="mt-10 flex flex-wrap gap-6 text-white/60">
+        <Link href="/downloads/coming-soon" className="hover:text-white">Desktop apps</Link>
+        <Link href="/privacy" className="hover:text-white">Privacy</Link>
+        <Link href="/terms" className="hover:text-white">Terms</Link>
+      </nav>
+    </main>
+  );
 }
 
-function UserProfileSection() {
-    const [currentUser, setCurrentUser] = useState(auth.currentUser);
-    const [isEditing, setIsEditing] = useState(false);
-    const [editName, setEditName] = useState('');
-    const [isSaving, setIsSaving] = useState(false);
-
-    useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
-            setCurrentUser(user);
-            if (user) {
-                setEditName(user.displayName || user.email?.split('@')[0] || '');
-            }
-        });
-        return () => unsubscribe();
-    }, []);
-
-    const handleSave = async () => {
-        if (!currentUser || !editName.trim()) return;
-        setIsSaving(true);
-        try {
-            await updateProfile(currentUser, { displayName: editName.trim() });
-            setCurrentUser({ ...currentUser, displayName: editName.trim() } as any);
-            setIsEditing(false);
-        } catch (error) {
-            console.error('Error updating profile:', error);
-        } finally {
-            setIsSaving(false);
-        }
+function Account({ user }: { user: User }) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [name, setName] = useState(user.displayName ?? '');
+  const [saving, setSaving] = useState(false);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await updateProfile(user, { displayName: name.trim() });
+      toast({ title: 'Name saved' });
+    } catch (error) {
+      console.error('Profile update failed', error);
+      toast({ variant: 'destructive', title: "Your name didn't save", description: 'Check your connection and try again.' });
     }
-
-    const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'Guest User';
-    const email = currentUser?.email || 'Sync Disabled';
-
-    return (
-        <div className="space-y-4">
-            <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500 mb-2">UserProfile</h2>
-            <div className="bg-[#0a0a0a] border border-[#222] p-4 space-y-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-[#222] flex items-center justify-center">
-                            <User className="w-5 h-5 text-gray-400" />
-                        </div>
-                        {isEditing ? (
-                            <div className="flex flex-col gap-2">
-                                <Input
-                                    value={editName}
-                                    onChange={(e) => setEditName(e.target.value)}
-                                    className="h-8 text-sm bg-black text-white border-[#333]"
-                                    placeholder="Display Name"
-                                    autoFocus
-                                />
-                            </div>
-                        ) : (
-                            <div>
-                                <p className="font-bold uppercase text-sm">{displayName}</p>
-                                <p className="text-xs text-gray-600">{email}</p>
-                            </div>
-                        )}
-                    </div>
-                    {isEditing ? (
-                        <div className="flex gap-2">
-                            <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)} disabled={isSaving} className="h-8 text-[10px] uppercase text-gray-400 hover:text-white">
-                                Cancel
-                            </Button>
-                            <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving || !editName.trim()} className="h-8 text-[10px] uppercase border-[#333] hover:border-[#ccff00] hover:text-[#ccff00]">
-                                {isSaving ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}
-                                Save
-                            </Button>
-                        </div>
-                    ) : (
-                        <Button variant="outline" size="sm" onClick={() => setIsEditing(true)} disabled={!currentUser} className="h-8 text-[10px] uppercase border-[#333] hover:border-[#ccff00] hover:text-[#ccff00]">
-                            Edit
-                        </Button>
-                    )}
-                </div>
-            </div>
+    setSaving(false);
+  };
+  return (
+    <Panel title="Account">
+      <p className="break-words text-white/70">{user.email}</p>
+      <form onSubmit={save} className="mt-4">
+        <label className="block font-bold">
+          Your name
+          <input value={name} maxLength={50} onChange={(e) => setName(e.target.value)} className={`${FIELD} h-12`} />
+        </label>
+        <div className="mt-5 flex gap-3">
+          <GameButton type="submit" disabled={saving || !name.trim()}>Save name</GameButton>
+          <GameButton variant="dark" onClick={() => signOut(auth).then(() => router.push('/'))}>Sign out</GameButton>
         </div>
-    );
+      </form>
+    </Panel>
+  );
 }
 
-function CustomerServiceSection() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [subject, setSubject] = useState('');
-    const [message, setMessage] = useState('');
-    const [category, setCategory] = useState('general');
-    const [agreeToEmail, setAgreeToEmail] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState(false);
-    const [currentUser, setCurrentUser] = useState(auth.currentUser);
-    const router = useRouter();
-
-    useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
-            setCurrentUser(user);
-        });
-        return () => unsubscribe();
-    }, []);
-
-    const isLoggedIn = !!currentUser;
-
-    const categories = [
-        { value: 'general', label: 'General Inquiry' },
-        { value: 'bug', label: 'Bug Report' },
-        { value: 'feature', label: 'Feature Request' },
-        { value: 'account', label: 'Account Issue' },
-        { value: 'other', label: 'Other' },
-    ];
-
-    const handleButtonClick = () => {
-        if (!isLoggedIn) {
-            router.push('/login?redirect=/settings');
-            return;
-        }
-        setIsOpen(true);
-    };
-
-    const handleSubmit = async () => {
-        if (!currentUser || !currentUser.email) {
-            setError('You must be logged in to contact support.');
-            return;
-        }
-        if (!subject.trim() || !message.trim()) {
-            setError('Please fill in all fields.');
-            return;
-        }
-        if (!agreeToEmail) {
-            setError('Please agree to be contacted via email.');
-            return;
-        }
-
-        setIsLoading(true);
-        setError('');
-
-        try {
-            const result = await sendSupportEmail({
-                name: currentUser.displayName || currentUser.email.split('@')[0],
-                email: currentUser.email,
-                subject: subject.trim(),
-                message: message.trim(),
-                category,
-            });
-
-            if (result.success) {
-                setSuccess(true);
-            } else {
-                setError(result.error || 'Failed to send message.');
-            }
-        } catch (err: any) {
-            setError(err.message || 'An unexpected error occurred.');
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        if (!isOpen) {
-            setSubject('');
-            setMessage('');
-            setCategory('general');
-            setAgreeToEmail(false);
-            setError('');
-            setSuccess(false);
-            setIsLoading(false);
-        }
-    }, [isOpen]);
-
-    return (
-        <div className="space-y-4">
-            <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500 mb-2">Customer Service</h2>
-            <div className="bg-[#0a0a0a] border border-[#222] p-4 space-y-4">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-[#ccff00]/10 flex items-center justify-center border border-[#ccff00]/20">
-                        <Headphones className="w-5 h-5 text-[#ccff00]" />
-                    </div>
-                    <div>
-                        <p className="font-bold uppercase text-sm">Need Help?</p>
-                        <p className="text-xs text-gray-500">Report issues or ask questions</p>
-                    </div>
-                </div>
-
-                <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                    <Button
-                        className="w-full bg-[#ccff00] text-black hover:bg-[#b8e600] font-bold uppercase text-xs tracking-widest h-11"
-                        onClick={handleButtonClick}
-                    >
-                        <Send className="w-4 h-4 mr-2" />
-                        {isLoggedIn ? 'Contact Support' : 'Login to Contact Support'}
-                    </Button>
-                    <DialogContent className="bg-[#09090b] border-[#27272a] text-white sm:max-w-md max-h-[90vh] overflow-y-auto">
-                        {success ? (
-                            <>
-                                <DialogHeader>
-                                    <DialogTitle className="text-xl font-bold uppercase tracking-tight text-white flex items-center gap-2">
-                                        <CheckCircle2 className="w-5 h-5 text-[#ccff00]" />
-                                        Message Sent
-                                    </DialogTitle>
-                                    <DialogDescription className="text-gray-400">
-                                        Your support request has been submitted successfully. Our team will review it shortly.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <div className="py-6 text-center">
-                                    <div className="w-16 h-16 mx-auto bg-[#ccff00]/10 rounded-full flex items-center justify-center border border-[#ccff00]/30 mb-4">
-                                        <CheckCircle2 className="w-8 h-8 text-[#ccff00]" />
-                                    </div>
-                                    <p className="text-sm text-gray-400">We typically respond within 24-48 hours.</p>
-                                </div>
-                                <DialogFooter>
-                                    <Button
-                                        onClick={() => setIsOpen(false)}
-                                        className="w-full bg-[#ccff00] text-black hover:bg-[#b8e600] font-bold uppercase tracking-wider"
-                                    >
-                                        Done
-                                    </Button>
-                                </DialogFooter>
-                            </>
-                        ) : (
-                            <>
-                                <DialogHeader>
-                                    <DialogTitle className="text-xl font-bold uppercase tracking-tight text-white flex items-center gap-2">
-                                        <Headphones className="w-5 h-5 text-[#ccff00]" />
-                                        Contact Support
-                                    </DialogTitle>
-                                    <DialogDescription className="text-gray-400">
-                                        Describe your issue and we&apos;ll get back to you via email.
-                                    </DialogDescription>
-                                </DialogHeader>
-
-                                {error && (
-                                    <Alert variant="destructive" className="bg-red-500/10 border-red-500/50 text-red-500">
-                                        <AlertTriangle className="h-4 w-4" />
-                                        <AlertTitle>Error</AlertTitle>
-                                        <AlertDescription>{error}</AlertDescription>
-                                    </Alert>
-                                )}
-
-                                <div className="space-y-4 py-2">
-                                    {/* Category Select */}
-                                    <div className="space-y-2">
-                                        <Label htmlFor="category" className="text-xs uppercase font-bold text-gray-500">Category</Label>
-                                        <select
-                                            id="category"
-                                            value={category}
-                                            onChange={(e) => setCategory(e.target.value)}
-                                            className="w-full h-10 px-3 bg-[#111] border border-[#333] text-white text-sm font-mono rounded-md focus:outline-none focus:border-[#ccff00] appearance-none cursor-pointer"
-                                        >
-                                            {categories.map((cat) => (
-                                                <option key={cat.value} value={cat.value} className="bg-[#111]">
-                                                    {cat.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* Subject */}
-                                    <div className="space-y-2">
-                                        <Label htmlFor="support-subject" className="text-xs uppercase font-bold text-gray-500">Subject</Label>
-                                        <Input
-                                            id="support-subject"
-                                            placeholder="Brief description of your issue"
-                                            value={subject}
-                                            onChange={(e) => setSubject(e.target.value)}
-                                            className="bg-[#111] border-[#333] text-white font-mono"
-                                            maxLength={100}
-                                        />
-                                    </div>
-
-                                    {/* Message */}
-                                    <div className="space-y-2">
-                                        <Label htmlFor="support-message" className="text-xs uppercase font-bold text-gray-500">Message</Label>
-                                        <Textarea
-                                            id="support-message"
-                                            placeholder="Describe your issue in detail..."
-                                            value={message}
-                                            onChange={(e) => setMessage(e.target.value)}
-                                            className="bg-[#111] border-[#333] text-white font-mono min-h-[120px] resize-none"
-                                            maxLength={1000}
-                                        />
-                                        <p className="text-[10px] text-gray-600 text-right font-mono">{message.length}/1000</p>
-                                    </div>
-
-
-
-                                    {/* Email Consent Checkbox */}
-                                    <div className="flex items-start space-x-3 p-3 bg-[#0a0a0a] border border-[#222] rounded-md">
-                                        <Checkbox
-                                            id="agree-email"
-                                            checked={agreeToEmail}
-                                            onCheckedChange={(checked) => setAgreeToEmail(checked === true)}
-                                            className="mt-0.5 border-[#444] data-[state=checked]:bg-[#ccff00] data-[state=checked]:border-[#ccff00] data-[state=checked]:text-black"
-                                        />
-                                        <Label htmlFor="agree-email" className="text-xs text-gray-400 leading-relaxed cursor-pointer">
-                                            I agree to be contacted via email regarding this support request. QuizWhiz may use my email to respond to this inquiry.
-                                        </Label>
-                                    </div>
-                                </div>
-
-                                <DialogFooter className="gap-2 sm:gap-0">
-                                    <Button
-                                        variant="ghost"
-                                        onClick={() => setIsOpen(false)}
-                                        disabled={isLoading}
-                                        className="text-gray-400 hover:text-white"
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        onClick={handleSubmit}
-                                        disabled={isLoading || !agreeToEmail || !subject.trim() || !message.trim()}
-                                        className="bg-[#ccff00] text-black hover:bg-[#b8e600] font-bold uppercase tracking-wider"
-                                    >
-                                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Send className="w-4 h-4 mr-2" />}
-                                        Send Message
-                                    </Button>
-                                </DialogFooter>
-                            </>
-                        )}
-                    </DialogContent>
-                </Dialog>
-            </div>
-        </div>
-    );
+function Preferences() {
+  const [sound, setSound] = useState(true);
+  const [haptics, setHaptics] = useState(true);
+  useEffect(() => {
+    setSound(getPreference('sound'));
+    setHaptics(getPreference('haptics'));
+  }, []);
+  return (
+    <Panel title="On this device">
+      <div className="space-y-5">
+        <label className="flex items-center justify-between gap-4 font-bold">
+          Sound effects
+          <Switch checked={sound} onCheckedChange={(on) => { setSound(on); setPreference('sound', on); }} />
+        </label>
+        <label className="flex items-center justify-between gap-4 font-bold">
+          <span>Vibration<span className="block font-normal text-white/60">On phones that support it</span></span>
+          <Switch checked={haptics} onCheckedChange={(on) => { setHaptics(on); setPreference('haptics', on); }} />
+        </label>
+      </div>
+    </Panel>
+  );
 }
 
-function DownloadSection() {
+function Support({ user }: { user: User | null }) {
+  const [category, setCategory] = useState('General question');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+
+  if (!user) {
     return (
-        <div className="hidden md:block space-y-4">
-            <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500 mb-2">Get the Desktop App</h2>
-            <div className="bg-[#0a0a0a] border border-[#222] p-6 text-center space-y-6">
-                <div className="flex justify-center mb-4">
-                    <div className="w-16 h-16 bg-[#111] rounded-full flex items-center justify-center border border-[#333]">
-                        <Monitor className="w-8 h-8 text-[#ccff00]" />
-                    </div>
-                </div>
-
-                <div className="space-y-2">
-                    <h3 className="text-xl font-bold uppercase tracking-tight text-white">
-                        QuizWhiz for Windows
-                    </h3>
-                    <p className="text-sm text-gray-500 font-mono">
-                        Experience better performance and offline capabilities.
-                    </p>
-                </div>
-
-                <div className="grid gap-3">
-                    <Button asChild className="w-full bg-[#0078D7] hover:bg-[#0063b1] text-white font-bold h-12 uppercase tracking-widest shadow-[0_0_20px_rgba(0,120,215,0.3)]">
-                        <a href="/downloads/coming-soon">
-                            Download for Windows (.EXE)
-                        </a>
-                    </Button>
-                    <Button asChild className="w-full bg-[#333] hover:bg-[#444] text-white font-bold h-12 uppercase tracking-widest border border-[#555]">
-                        <a href="/downloads/coming-soon">
-                            Download for macOS (.DMG)
-                        </a>
-                    </Button>
-                    <Button asChild className="w-full bg-[#E95420] hover:bg-[#c74418] text-white font-bold h-12 uppercase tracking-widest shadow-[0_0_20px_rgba(233,84,32,0.3)]">
-                        <a href="/downloads/coming-soon">
-                            Download for Linux (.AppImage)
-                        </a>
-                    </Button>
-                    <p className="text-[10px] text-gray-600 font-mono uppercase">
-                        Current Version: 1.0.0
-                    </p>
-                </div>
-            </div>
-        </div>
+      <Panel title="Contact support">
+        <p className="mb-5 text-white/70">Sign in first so we know where to reply.</p>
+        <GameLink href="/login?redirect=/settings" variant="dark">Sign in</GameLink>
+      </Panel>
     );
+  }
+  if (state === 'sent') {
+    return <Panel title="Message sent"><p className="text-white/70">We'll reply to {user.email}.</p></Panel>;
+  }
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState('sending');
+    const result = await sendSupportEmail({ name: user.displayName || user.email!.split('@')[0], email: user.email!, category, subject: subject.trim(), message: message.trim() });
+    setState(result.success ? 'sent' : 'failed');
+  };
+  return (
+    <Panel title="Contact support">
+      <form onSubmit={send} className="space-y-4">
+        <label className="block font-bold">
+          About
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${FIELD} h-12`}>
+            {['General question', 'Something is broken', 'Feature idea', 'My account'].map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </label>
+        <label className="block font-bold">
+          Subject
+          <input required maxLength={100} value={subject} onChange={(e) => setSubject(e.target.value)} className={`${FIELD} h-12`} />
+        </label>
+        <label className="block font-bold">
+          Message
+          <textarea required maxLength={1000} rows={5} value={message} onChange={(e) => setMessage(e.target.value)} className={`${FIELD} py-3`} />
+        </label>
+        {state === 'failed' && <p role="alert" className="rounded-xl bg-magenta px-4 py-3 font-bold">Your message didn't send. Please try again.</p>}
+        <p className="text-sm text-white/60">We'll reply to {user.email}.</p>
+        <GameButton type="submit" disabled={state === 'sending' || !subject.trim() || !message.trim()}>{state === 'sending' ? 'Sending...' : 'Send message'}</GameButton>
+      </form>
+    </Panel>
+  );
 }
 
-function DeleteAccountSection() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [step, setStep] = useState<'confirm' | 'otp'>('confirm');
-    const [isLoading, setIsLoading] = useState(false);
-    const [otp, setOtp] = useState('');
-    const [inputOtp, setInputOtp] = useState('');
-    const [error, setError] = useState('');
-    const router = useRouter();
+function DeleteAccount({ user }: { user: User }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-    const handleSendOtp = async () => {
-        setIsLoading(true);
-        setError('');
-        try {
-            const user = auth.currentUser;
-            if (!user || !user.email) {
-                setError('No user logged in or email missing.');
-                setIsLoading(false);
-                return;
-            }
+  const remove = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    // Check before deleting quizzes, or a refusal would leave the account empty.
+    if (Date.now() - Date.parse(user.metadata.lastSignInTime ?? '') > RECENT_LOGIN_MS) {
+      setError('For your security, sign out, sign in again and then delete your account.');
+      return;
+    }
+    setBusy(true);
+    try {
+      for (const quiz of await getMyQuizzes(user.uid)) await deleteQuiz(quiz.id);
+      await deleteUser(user);
+      router.push('/');
+    } catch (err) {
+      console.error('Account deletion failed', err);
+      setError("Your account wasn't fully deleted. Check your connection and try again.");
+      setBusy(false);
+    }
+  };
 
-            const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-            setOtp(generatedOtp);
-
-            const result = await sendOtp(user.email, generatedOtp);
-            if (result.success) {
-                setStep('otp');
-            } else {
-                setError(result.error || 'Failed to send OTP.');
-            }
-        } catch (err: any) {
-            setError(err.message || 'An error occurred.');
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const handleDelete = async () => {
-        if (inputOtp !== otp) {
-            setError('Invalid OTP. Please try again.');
-            return;
-        }
-
-        setIsLoading(true);
-        setError('');
-        try {
-            const user = auth.currentUser;
-            if (user) {
-                await deleteUser(user);
-                await signOut(auth);
-                router.push('/');
-            }
-        } catch (err: any) {
-            console.error("Delete error:", err);
-            if (err.code === 'auth/requires-recent-login') {
-                setError('Security timeout. Please log in again to delete your account.');
-            } else {
-                setError(err.message || 'Failed to delete account.');
-            }
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    // Reset state when dialog closes
-    useEffect(() => {
-        if (!isOpen) {
-            setStep('confirm');
-            setOtp('');
-            setInputOtp('');
-            setError('');
-            setIsLoading(false);
-        }
-    }, [isOpen]);
-
-    return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild>
-                <Button variant="ghost" className="w-full justify-start text-red-500/70 hover:text-red-500 hover:bg-red-500/10 uppercase text-xs font-bold tracking-wider h-12 border-t border-[#222]">
-                    <Shield className="w-4 h-4 mr-3" />
-                    Delete Account
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="bg-[#09090b] border-[#27272a] text-white sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle className="text-xl font-bold uppercase tracking-tight text-white flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5 text-red-500" />
-                        Delete Account
-                    </DialogTitle>
-                    <DialogDescription className="text-gray-400">
-                        This action cannot be undone. This will permanently delete your account and remove your data from our servers.
-                    </DialogDescription>
-                </DialogHeader>
-
-                {error && (
-                    <Alert variant="destructive" className="bg-red-500/10 border-red-500/50 text-red-500">
-                        <AlertTriangle className="h-4 w-4" />
-                        <AlertTitle>Error</AlertTitle>
-                        <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                )}
-
-                {step === 'confirm' ? (
-                    <div className="space-y-4 py-4">
-                        <div className="p-4 bg-red-500/5 border border-red-500/20 rounded-lg">
-                            <p className="text-sm text-red-200">
-                                To confirm deletion, we will send a One-Time Password (OTP) to your registered email address.
-                            </p>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="space-y-4 py-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="otp" className="text-xs uppercase font-bold text-gray-500">Enter Verification Code</Label>
-                            <Input
-                                id="otp"
-                                placeholder="000000"
-                                value={inputOtp}
-                                onChange={(e) => setInputOtp(e.target.value)}
-                                className="bg-[#111] border-[#333] text-white font-mono text-center text-2xl tracking-[0.5em] h-14"
-                                maxLength={6}
-                            />
-                            <p className="text-xs text-gray-500">
-                                Sent to {auth.currentUser?.email}
-                            </p>
-                        </div>
-                    </div>
-                )}
-
-                <DialogFooter className="gap-2 sm:gap-0">
-                    <Button variant="ghost" onClick={() => setIsOpen(false)} disabled={isLoading} className="text-gray-400 hover:text-white">
-                        Cancel
-                    </Button>
-                    {step === 'confirm' ? (
-                        <Button
-                            variant="destructive"
-                            onClick={handleSendOtp}
-                            disabled={isLoading}
-                            className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-wider"
-                        >
-                            {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                            Send OTP
-                        </Button>
-                    ) : (
-                        <Button
-                            variant="destructive"
-                            onClick={handleDelete}
-                            disabled={isLoading || inputOtp.length !== 6}
-                            className="bg-red-600 hover:bg-red-700 text-white font-bold uppercase tracking-wider w-full sm:w-auto"
-                        >
-                            {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                            Confirm Delete
-                        </Button>
-                    )}
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
+  return (
+    <Panel title="Delete account">
+      <p className="text-white/70">Deletes your account and every quiz and result in it. This can't be undone.</p>
+      {open ? (
+        <form onSubmit={remove} className="mt-4 space-y-4">
+          <label className="block font-bold">
+            Type {user.email} to confirm
+            <input autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} className={`${FIELD} h-12`} />
+          </label>
+          {error && <p role="alert" className="rounded-xl bg-magenta px-4 py-3 font-bold">{error}</p>}
+          <div className="flex gap-3">
+            <GameButton type="submit" variant="secondary" disabled={busy || typed.trim().toLowerCase() !== user.email?.toLowerCase()}>{busy ? 'Deleting...' : 'Delete everything'}</GameButton>
+            <GameButton variant="dark" disabled={busy} onClick={() => setOpen(false)}>Keep my account</GameButton>
+          </div>
+        </form>
+      ) : (
+        <GameButton variant="dark" className="mt-5" onClick={() => setOpen(true)}>Delete account</GameButton>
+      )}
+    </Panel>
+  );
 }

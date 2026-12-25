@@ -8,15 +8,9 @@
  *
  * Collections seeded (exact field names read by the app see src/lib/firebase-service.ts):
  *
- *   admins                                → /login (isAdminEmail gate via src/lib/auth.ts)
- *   quizzes                               → /admin (getQuizzes), /join (getQuizByCode),
- *                                            /play/[quizId] (subscribeToQuiz/getQuiz)
- *   quizzes/{quizId}/questions            → /play/[quizId] (subscribeToQuestions),
- *                                            /admin/quiz/[quizId]/edit,
- *                                            /admin/quiz/[quizId]/leaderboard (getLeaderboard scoring)
- *   quizzes/{quizId}/participants         → /play/[quizId] + /admin/quiz/[quizId]/leaderboard
- *                                            (getLeaderboard), host/admin control lobby
- *                                            (subscribeToParticipants)
+ *   quizzes                               → /admin, /join, /play/game
+ *   quizzes/{quizId}/questions            → host screen, /host/create, /host/report
+ *   quizzes/{quizId}/participants         → host screen, /host/report
  *
  * Re-running is safe: every document has a fixed id and is upserted via PATCH,
  * so the second run overwrites the same documents with identical data.
@@ -122,8 +116,6 @@ async function ensureHostUser() {
 // ---------------------------------------------------------------------------
 // Demo content
 // ---------------------------------------------------------------------------
-
-const hostCreatedAt = new Date('2026-10-17T09:00:00.000Z').toISOString();
 
 // Question shape mirrors src/types/quiz.ts Question (minus id/quizId).
 // options + correctOptionIndex must always line up.
@@ -247,17 +239,16 @@ const demoQuizzes = [
 ];
 
 // One finished game (quiz status "completed") with real scores so the
-// leaderboard pages (/play/[quizId] and /admin/quiz/[quizId]/leaderboard)
-// have data. Correct indices for quiz-world-capitals: q0=1 q1=2 q2=3 q3=0 q4=2 q5=0 q6=2 q7=1.
+// podium and /host/report have data. Correct indices for quiz-world-capitals: q0=1 q1=2 q2=3 q3=0 q4=2 q5=0 q6=2 q7=1.
 const demoParticipants = [
-  { id: 'player-athena', name: 'Athena', totalScore: 800, currentStreak: 8, answers: { 0: 1, 1: 2, 2: 3, 3: 0, 4: 2, 5: 0, 6: 2, 7: 1 } },
-  { id: 'player-ash', name: 'Ash', totalScore: 700, currentStreak: 3, answers: { 0: 1, 1: 2, 2: 3, 3: 0, 4: 0, 5: 0, 6: 2, 7: 1 } },
-  { id: 'player-bingo', name: 'Bingo', totalScore: 600, currentStreak: 2, answers: { 0: 1, 1: 2, 2: 1, 3: 0, 4: 2, 5: 1, 6: 2, 7: 1 } },
-  { id: 'player-charli', name: 'Charli', totalScore: 500, currentStreak: 2, answers: { 0: 1, 1: 0, 2: 3, 3: 0, 4: 3, 5: 0, 6: 0, 7: 1 } },
-  { id: 'player-delta', name: 'Delta', totalScore: 400, currentStreak: 2, answers: { 0: 0, 1: 2, 2: 3, 3: 1, 4: 2, 5: 1, 6: 2, 7: 0 } },
-  { id: 'player-echo', name: 'Echo', totalScore: 300, currentStreak: 1, answers: { 0: 3, 1: 2, 2: 2, 3: 0, 4: 1, 5: 0, 6: 3, 7: 2 } },
-  { id: 'player-foxtrot', name: 'Foxtrot', totalScore: 200, currentStreak: 1, answers: { 0: 2, 1: 2, 2: 0, 3: 2, 4: 0, 5: 0, 6: 1, 7: 3 } },
-  { id: 'player-jupiter', name: 'Jupiter', totalScore: 100, currentStreak: 1, answers: { 0: 3, 1: 0, 2: 1, 3: 0, 4: 1, 5: 1, 6: 3, 7: 0 } },
+  { id: 'player-athena', name: 'Athena', totalScore: 8000, currentStreak: 8, answers: { 0: 1, 1: 2, 2: 3, 3: 0, 4: 2, 5: 0, 6: 2, 7: 1 } },
+  { id: 'player-ash', name: 'Ash', totalScore: 7000, currentStreak: 3, answers: { 0: 1, 1: 2, 2: 3, 3: 0, 4: 0, 5: 0, 6: 2, 7: 1 } },
+  { id: 'player-bingo', name: 'Bingo', totalScore: 6000, currentStreak: 2, answers: { 0: 1, 1: 2, 2: 1, 3: 0, 4: 2, 5: 1, 6: 2, 7: 1 } },
+  { id: 'player-charli', name: 'Charli', totalScore: 5000, currentStreak: 2, answers: { 0: 1, 1: 0, 2: 3, 3: 0, 4: 3, 5: 0, 6: 0, 7: 1 } },
+  { id: 'player-delta', name: 'Delta', totalScore: 4000, currentStreak: 2, answers: { 0: 0, 1: 2, 2: 3, 3: 1, 4: 2, 5: 1, 6: 2, 7: 0 } },
+  { id: 'player-echo', name: 'Echo', totalScore: 3000, currentStreak: 1, answers: { 0: 3, 1: 2, 2: 2, 3: 0, 4: 1, 5: 0, 6: 3, 7: 2 } },
+  { id: 'player-foxtrot', name: 'Foxtrot', totalScore: 2000, currentStreak: 1, answers: { 0: 2, 1: 2, 2: 0, 3: 2, 4: 0, 5: 0, 6: 1, 7: 3 } },
+  { id: 'player-jupiter', name: 'Jupiter', totalScore: 1000, currentStreak: 1, answers: { 0: 3, 1: 0, 2: 1, 3: 0, 4: 1, 5: 1, 6: 3, 7: 0 } },
 ];
 
 // ---------------------------------------------------------------------------
@@ -285,17 +276,9 @@ async function seed() {
     process.exit(1);
   }
 
-  const written = { admins: 0, quizzes: 0, questions: 0, participants: 0 };
+  const written = { quizzes: 0, questions: 0, participants: 0 };
 
   try {
-    // ---- admins (read by /login via src/lib/auth.ts) ----
-    await upsert('admins', 'host-quizwhiz-dev', {
-      email: HOST_EMAIL,
-      createdAt: hostCreatedAt,
-      role: 'super_admin',
-    });
-    written.admins += 1;
-
     // ---- quizzes + questions + participants ----
     // All writes go through PATCH on fixed document ids so re-running upserts.
     for (const quiz of demoQuizzes) {
@@ -310,6 +293,14 @@ async function seed() {
         currentQuestionIndex: quiz.status === 'completed' ? quiz.questions.length - 1 : -1,
         code: quiz.code,
         participantCount: quiz.participantCount,
+        questionCount: quiz.questions.length,
+        ...(quiz.id === finishedQuizId
+          ? {
+              standings: demoParticipants.map((p, i) => ({
+                id: p.id, name: p.name, avatar: '', score: p.totalScore, rank: i + 1, gained: 0, correct: p.totalScore / 1000,
+              })),
+            }
+          : {}),
       });
       written.quizzes += 1;
 
@@ -320,7 +311,7 @@ async function seed() {
             options: q.options,
             correctOptionIndex: q.correctOptionIndex,
             timeLimit: 20,
-            points: 100,
+            points: 1000,
             order: index,
             quizId: quiz.id,
           })
@@ -342,7 +333,6 @@ async function seed() {
               totalScore: p.totalScore,
               currentStreak: p.currentStreak,
               answers: answerMap,
-              votedToSkip: false,
             });
           })
         );
@@ -352,7 +342,6 @@ async function seed() {
 
     console.log('');
     console.log('✅ Seed complete. Summary:');
-    console.log(`   admins                     ${written.admins} doc      (host ${HOST_EMAIL})`);
     console.log(`   quizzes                    ${written.quizzes} docs     (1 completed: ${finishedQuizId})`);
     console.log(`   quizzes/*/questions        ${written.questions} docs`);
     console.log(`   quizzes/*/participants     ${written.participants} docs     (leaderboard data)`);

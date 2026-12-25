@@ -77,8 +77,7 @@ export async function sendSupportEmail(data: {
     category: string;
 }) {
     if (process.env.NEXT_PUBLIC_ELECTRON_BUILD === 'true' || isElectron()) {
-        console.log('[Electron] Skipping server-side support email');
-        return { success: true };
+        return { success: false, error: 'Support messages can only be sent from the website.' };
     }
     try {
         const response = await fetch(`${API_BASE_URL}/contact-support`, {

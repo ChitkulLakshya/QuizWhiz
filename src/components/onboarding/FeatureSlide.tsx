@@ -30,7 +30,7 @@ const FeatureSlide: React.FC<FeatureSlideProps> = ({ title, description, icon: I
             scale: 1,
             rotate: 0,
             transition: {
-                type: 'spring',
+                type: 'spring' as const,
                 stiffness: 260,
                 damping: 20
             }
@@ -43,7 +43,7 @@ const FeatureSlide: React.FC<FeatureSlideProps> = ({ title, description, icon: I
             opacity: 1,
             x: 0,
             transition: {
-                type: 'spring',
+                type: 'spring' as const,
                 stiffness: 100,
                 damping: 10
             }

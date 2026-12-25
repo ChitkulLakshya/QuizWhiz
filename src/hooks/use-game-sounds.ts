@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getPreference, setPreference } from '@/lib/preferences';
 
 export function useGameSounds() {
     const [isMuted, setIsMuted] = useState(false);
@@ -75,8 +76,12 @@ export function useGameSounds() {
     const playCountdown = playTick;
 
     const toggleMute = useCallback(() => {
-        setIsMuted(prev => !prev);
+        setIsMuted(prev => {
+            setPreference('sound', prev);
+            return !prev;
+        });
     }, []);
+    useEffect(() => setIsMuted(!getPreference('sound')), []);
     useEffect(() => {
         return () => {
             audioContextRef.current?.close();

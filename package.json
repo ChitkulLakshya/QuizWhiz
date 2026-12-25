@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Real-time serverless quiz platform for live events using Next.js and Firebase",
   "author": "Lakshya",
-  "homepage": "https://quiz-whiz-indol.vercel.app",
+  "homepage": "https://quizwhiz-live.vercel.app",
   "keywords": [
     "nextjs",
     "firebase",
@@ -32,6 +32,8 @@
     "sync": "npx cap sync",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/scoring.test.mjs tests/questions.test.mjs tests/editor.test.mjs",
+    "test:rules": "node --test tests/rules.test.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
     "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:9002 && electron .\""
   },

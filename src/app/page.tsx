@@ -4,29 +4,12 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
-import { Zap, Users, Brain, ArrowRight, Trophy, Gamepad2, Pencil, Share2, Play } from 'lucide-react';
+import { Zap, ArrowRight, Pencil, Share2, Play } from 'lucide-react';
+import { MobileHome } from '@/components/mobile/MobileHome';
 import { Button } from '@/components/ui/button';
 import { ConstellationBackground } from '@/components/ui/constellation-background';
 import { BentoFeatures } from '@/components/ui/bento-features';
 import { InfiniteMarquee } from '@/components/ui/infinite-marquee';
-
-const features = [
-  {
-    icon: Brain,
-    title: 'AI-Powered',
-    description: 'Generate quizzes on any topic using advanced AI'
-  },
-  {
-    icon: Users,
-    title: 'Real-Time',
-    description: 'Compete with friends in live multiplayer sessions'
-  },
-  {
-    icon: Trophy,
-    title: 'Leaderboards',
-    description: 'Track scores and crown the ultimate champion'
-  }
-];
 
 const steps = [
   { num: '01', title: 'Create', desc: 'Pick a topic or let AI generate one', icon: Pencil },
@@ -35,120 +18,6 @@ const steps = [
 ];
 
 const categories = ['General Knowledge', 'Movies', 'Sports', 'Geography', 'Video Games', 'History', 'Science'];
-
-import { LogIn, User, Grid, Home, Shield, Settings as SettingsIcon } from 'lucide-react';
-
-const mobileCategories = [
-  { id: 'bird', icon: '🐦', label: 'Bird', color: 'bg-orange-500/20 text-orange-500' },
-  { id: 'marine', icon: '🐬', label: 'Marine', color: 'bg-purple-500/20 text-purple-500' },
-  { id: 'wild', icon: '🦁', label: 'Wild', color: 'bg-blue-500/20 text-blue-500' },
-  { id: 'nature', icon: '🌿', label: 'Nature', color: 'bg-green-500/20 text-green-500' },
-];
-
-const featuredQuizzes = [
-  {
-    id: 'marine-marvels',
-    title: 'Marine Marvels Quiz Challenge',
-    questions: 20,
-    time: '15 Min',
-    emoji: '🐬',
-    color: 'from-cyan-500/30 to-blue-600/40'
-  }
-];
-
-function MobileDashboard({ router }: { router: any }) {
-  return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground pb-20 overflow-hidden">
-      {/* Mobile Top Nav */}
-      <header className="px-6 pt-12 pb-6 flex justify-between items-center bg-background/50 backdrop-blur-xl sticky top-0 z-30">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-card border-2 border-white/10 shadow-sm flex items-center justify-center overflow-hidden">
-            <User className="w-6 h-6 text-muted-foreground" />
-          </div>
-          <p className="text-muted-foreground text-sm font-medium">It's Quiz Time!</p>
-        </div>
-        <button
-          aria-label="Host dashboard"
-          onClick={() => router.push('/admin')}
-          className="w-10 h-10 rounded-xl bg-card shadow-sm flex items-center justify-center border border-border"
-        >
-          <Grid className="w-5 h-5 text-foreground" />
-        </button>
-      </header>
-
-      <main className="flex-1 px-6 pt-4 overflow-y-auto scrollbar-hide">
-        <h1 className="text-4xl font-black tracking-tight mb-8 leading-tight">
-          Pick a Card and<br />Roll the Dice
-        </h1>
-
-        {/* Categories Scroller */}
-        <div className="flex gap-3 overflow-x-auto pb-8 scrollbar-hide -mx-6 px-6">
-          {mobileCategories.map(cat => (
-            <button
-              key={cat.id}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-full border border-border whitespace-nowrap bg-card hover:bg-white/5 transition-colors font-bold text-sm`}
-            >
-              <span className="text-lg">{cat.icon}</span>
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Featured Quiz Card */}
-        <div className="relative mt-4 group">
-          <div className="absolute inset-0 bg-cyan-500/20 blur-3xl transform -rotate-6 scale-90 -z-10 group-hover:scale-100 transition-transform duration-500" />
-          <motion.div
-            whileTap={{ scale: 0.98 }}
-            className={`w-full aspect-[4/5] rounded-[3rem] bg-gradient-to-br ${featuredQuizzes[0].color} p-8 relative overflow-hidden shadow-2xl shadow-cyan-500/20 flex flex-col items-center justify-end text-center border border-border`}
-          >
-            {/* Emoji illustration */}
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-cyan-400/30 rounded-full blur-2xl animate-pulse" />
-            <span
-              role="img"
-              aria-label="Marine marvels"
-              className="absolute top-16 left-1/2 -translate-x-1/2 text-[10rem] leading-none drop-shadow-2xl select-none hover:scale-110 transition-transform duration-500"
-            >
-              {featuredQuizzes[0].emoji}
-            </span>
-
-            <div className="bg-card/80 backdrop-blur-md p-6 rounded-3xl w-full border border-border shadow-xl relative z-10">
-              <h3 className="text-xl font-bold mb-1 text-foreground">{featuredQuizzes[0].title}</h3>
-              <p className="text-muted-foreground text-xs font-medium mb-4 uppercase tracking-widest">
-                {featuredQuizzes[0].questions} Que | {featuredQuizzes[0].time}
-              </p>
-              <Button
-                onClick={() => router.push('/play/' + featuredQuizzes[0].id)}
-                className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-black uppercase text-xs tracking-tighter hover:scale-105 transition-transform"
-              >
-                Play Now
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="mt-12 mb-8">
-           <h2 className="text-2xl font-black italic uppercase tracking-tighter text-white/20 transform -rotate-1">Let the Quiz Games Begin</h2>
-        </div>
-      </main>
-
-      {/* Mobile Bottom Nav */}
-      <nav className="fixed bottom-6 left-6 right-6 h-20 bg-card rounded-[2.5rem] shadow-2xl flex items-center justify-around px-4 border border-border backdrop-blur-sm z-50">
-        <button aria-label="Home" className="p-4 bg-primary text-black rounded-full" onClick={() => router.push('/')}>
-          <Home className="w-6 h-6" />
-        </button>
-        <button aria-label="Join a game" className="p-4 text-muted-foreground hover:text-foreground transition-colors" onClick={() => router.push('/join')}>
-          <LogIn className="w-6 h-6" />
-        </button>
-        <button aria-label="Host dashboard" className="p-4 text-muted-foreground hover:text-foreground transition-colors" onClick={() => router.push('/admin')}>
-          <Shield className="w-6 h-6" />
-        </button>
-        <button aria-label="Settings" className="p-4 text-muted-foreground hover:text-foreground transition-colors" onClick={() => router.push('/settings')}>
-          <SettingsIcon className="w-6 h-6" />
-        </button>
-      </nav>
-    </div>
-  );
-}
 
 export default function LandingPage() {
   const router = useRouter();
@@ -194,7 +63,7 @@ export default function LandingPage() {
 
   if (!mounted) return null;
 
-  if (isMobile) return <MobileDashboard router={router} />;
+  if (isMobile) return <MobileHome />;
 
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-primary selection:text-primary-foreground">
@@ -246,7 +115,7 @@ export default function LandingPage() {
             Create AI-powered quizzes, compete in real-time, and prove you're the smartest in the room.
           </motion.p>
 
-          <motion.div variants={itemVariants} className="flex flex-col sm:row gap-6 justify-center items-center">
+          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-6 justify-center items-center">
             <Button
               onClick={() => router.push('/play')}
               size="lg"
