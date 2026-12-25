@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 interface BeforeInstallPromptEvent extends Event {
     readonly platforms: string[];
@@ -14,6 +15,7 @@ interface BeforeInstallPromptEvent extends Event {
 export default function InstallPWAButton() {
     const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
     const [isVisible, setIsVisible] = useState(false);
+    const pathname = usePathname();
 
     useEffect(() => {
         const handler = (e: Event) => {
@@ -43,7 +45,7 @@ export default function InstallPWAButton() {
         setIsVisible(false);
     };
 
-    if (!isVisible) {
+    if (!isVisible || pathname !== '/') {
         return null;
     }
 
@@ -51,7 +53,7 @@ export default function InstallPWAButton() {
         <button
             id="download-app-btn"
             onClick={handleInstallClick}
-            className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
+            className="fixed bottom-24 right-4 md:bottom-4 z-50 flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
             aria-label="Download App"
         >
             <svg

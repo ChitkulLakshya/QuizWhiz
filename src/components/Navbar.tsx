@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Home, Settings, Trophy, Shield } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import MobileNav from './mobile-nav';
+import { NAV_ITEMS, isFullScreen } from './nav-items';
 
 export default function Navbar() {
     const pathname = usePathname();
@@ -19,12 +19,7 @@ export default function Navbar() {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const navItems = [
-        { name: 'Home', href: '/', icon: Home, match: (p: string) => p === '/' },
-        { name: 'Admin', href: '/admin', icon: Shield, match: (p: string) => p.startsWith('/admin') },
-        { name: 'Settings', href: '/settings', icon: Settings, match: (p: string) => p.startsWith('/settings') },
-        { name: 'Join', href: '/join', icon: Trophy, match: (p: string) => p.startsWith('/join') },
-    ];
+    if (isFullScreen(pathname)) return null;
 
     return (
         <>
@@ -52,7 +47,7 @@ export default function Navbar() {
 
                     {/* Desktop Navigation Links (Right Side) */}
                     <nav className="flex items-center gap-8">
-                        {navItems.map((item) => {
+                        {NAV_ITEMS.map((item) => {
                             const isActive = item.match(pathname);
                             const Icon = item.icon;
 

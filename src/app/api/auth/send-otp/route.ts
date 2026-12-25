@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { sendGmail, readTemplate } from '@/lib/server-utils';
+import { isEmail, sendGmail, readTemplate } from '@/lib/server-utils';
 
 export async function POST(request: Request) {
     try {
         const { email, code } = await request.json();
 
-        if (!email || !code) {
-            return NextResponse.json({ error: 'Missing email or code' }, { status: 400 });
+        if (!isEmail(email) || !/^\d{6}$/.test(String(code))) {
+            return NextResponse.json({ error: 'A valid email and 6-digit code are required' }, { status: 400 });
         }
 
         let htmlContent = readTemplate('otp');
