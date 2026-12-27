@@ -30,8 +30,11 @@ export default function TermsOfService() {
                         <h2 className="text-[#ccff00] text-lg uppercase tracking-widest mt-8">3. User Conduct</h2>
                         <p>Users must not input prompt injection attacks or malicious scripts into the Quiz Generator. Attempting to bypass security rails or deploy bot networks against the live trivia sessions will result in a permanent ban.</p>
 
+                        <h2 className="text-[#ccff00] text-lg uppercase tracking-widest mt-8">4. Question Sources</h2>
+                        <p>Library questions are built from Wikidata (CC0) and Open Trivia DB (CC BY-SA 4.0, reformatted). Films, series, games, teams and brands are named only to ask questions about them. QuizWhiz is not affiliated with or endorsed by their owners.</p>
+
                         <div className="mt-12 pt-6 border-t border-[#333] text-xs text-gray-500">
-                            Last Updated: March 2026
+                            Last Updated: December 2026
                         </div>
                     </div>
                 </div>

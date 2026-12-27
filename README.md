@@ -77,7 +77,8 @@ all with AI-powered question generation and zero participant sign-ups.
 **Playing**
 - Join with a six-digit code, link or QR code. No account needed.
 - Pick a nickname and avatar. A refresh or lost connection keeps your seat and score.
-- Practise alone on 19 trivia topics, or on any subject the AI can write about.
+- Practise alone or host from a built-in library of about 39,900 questions in 30 topics, at three levels. See [docs/LIBRARY.md](docs/LIBRARY.md).
+- Type any other subject and the AI writes the questions.
 
 **Hosting**
 - One quiz editor: 2 to 4 answers, true or false, time limits, double points and explanations.

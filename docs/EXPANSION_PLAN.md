@@ -14,12 +14,12 @@ December 2026. Covers the new landing page, a large question library, developer 
 | Part | Runs on | Job |
 |---|---|---|
 | Website and live games | Vercel + Firebase (as today) | Everything people see |
-| Question library | Firebase database (as today) | Ready-made questions, sorted by topic and level |
-| Library builder | Our build scripts, run by hand | Collects facts, writes questions, checks them, uploads them |
+| Question library | Files that ship with the website | Ready-made questions, sorted by topic and level |
+| Library builder | Our build scripts, run by hand | Collects facts, writes questions, checks them, saves them as files |
 | Engine | Render | Reads a GitHub repository, document or transcript; returns a quiz and documentation |
 | Optional AI | Visitor's browser, later Render | Rewords questions and summaries; never decides the right answer |
 
-**Storing questions in packs.** The free database allows 50,000 reads a day. One record per question would cost 10 reads per 10-question quiz. One record per *pack of 50* costs 1 or 2.
+**Storing questions in packs.** Questions are saved in files of 50. *Changed while building:* the first plan put these packs in the database. Shipping them with the site instead uses none of the free database's 50,000 daily reads, needs no extra rules or admin key, and opens faster. Loading happens in one file (`src/lib/library.ts`), so moving to a database later is a small change.
 
 ## 3. The question library
 
@@ -67,7 +67,9 @@ A trial built six Marvel "who directed it" questions, all with the right directo
 - 6 of 40 Marvel films have two directors, so one could appear as a "wrong" answer.
 - 2 of 40 have conflicting release years.
 - Some titles come back without an English name and need a second lookup.
-- Marvel comic characters are thin with this method and need another data route or our own writing.
+- Comic characters seemed thin at first. They are filed under "Earth-616" in Wikidata; looking there gave 351 well-known ones.
+
+**Result:** 39,913 questions in 30 topics. See [LIBRARY.md](LIBRARY.md) for counts, checks and known limits.
 
 ### Topics at launch
 
@@ -216,7 +218,7 @@ Each step ends with something live and tested.
 | Step | Delivers | Done when |
 |---|---|---|
 | 0. Proof | Test the small model and a sample of generated questions | **Done**: results in sections 3 and 6 |
-| 1. Library | Packs, builder, checks, topic and level picker | 100 sampled questions have at most 2 errors; quizzes load without Open Trivia DB |
+| 1. Library | Packs, builder, checks, topic and level picker | **Done**: 1 clear error in each of two samples (100 and 110 questions), both fixed; quizzes load without Open Trivia DB |
 | 2. Developer practice | Roles, levels, code questions, explanations | Three roles complete, every code answer run and matched |
 | 3. Landing page | The new page above | Smooth on a mid-range phone; works with motion off |
 | 4. Repository quiz and docs | Engine on Render, public links | Correct on QuizWhiz and four other projects |
@@ -230,7 +232,7 @@ The library comes before the landing page so the page shows real things.
 
 - **Render:** an account; the free service is enough until option C.
 - **GitHub App:** free, needed for step 7 and to lift GitHub's limit of 60 anonymous requests an hour. It has a private key, but it is not an AI key.
-- **Database rules:** one more publish, for the library and progress records.
+- **Database rules:** one more publish, for progress records (step 5). The library doesn't need it.
 - **Decision:** will QuizWhiz ever charge money or show ads? It affects which sources are safe.
 
 ## 10. Main risks

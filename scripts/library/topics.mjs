@@ -1,0 +1,36 @@
+// Topics in the order players see them. `opentdb` lists Open Trivia DB
+// categories to include; topics with a recipe also get generated questions.
+export const TOPICS = [
+  { id: 'marvel', name: 'Marvel', group: 'Entertainment', opentdb: [11, 29, 14], only: /marvel|avenger|spider-?man|iron man|x-men|wolverine|deadpool|thanos|\bhulk\b|daredevil|fantastic four|black panther|guardians of the galaxy|captain america|\bmcu\b/i },
+  { id: 'dc', name: 'DC', group: 'Entertainment', opentdb: [11, 29, 14], only: /\bdc\b|batman|superman|wonder woman|\bjoker\b|justice league|green lantern|gotham|aquaman|watchmen|suicide squad|green arrow|supergirl|the flash/i },
+  { id: 'movies', name: 'Movies', group: 'Entertainment', opentdb: [11] },
+  { id: 'tv', name: 'TV shows', group: 'Entertainment', opentdb: [14] },
+  { id: 'anime', name: 'Anime and manga', group: 'Entertainment', opentdb: [31] },
+  { id: 'cartoons', name: 'Cartoons', group: 'Entertainment', opentdb: [32] },
+  { id: 'games', name: 'Video games', group: 'Entertainment', opentdb: [15] },
+  { id: 'music', name: 'Music', group: 'Entertainment', opentdb: [12, 13] },
+  { id: 'books', name: 'Books', group: 'Entertainment', opentdb: [10] },
+
+  { id: 'football', name: 'Football', group: 'Sport' },
+  { id: 'cricket', name: 'Cricket', group: 'Sport' },
+  { id: 'basketball', name: 'Basketball', group: 'Sport' },
+  { id: 'tennis', name: 'Tennis', group: 'Sport' },
+  { id: 'f1', name: 'Formula 1', group: 'Sport' },
+  { id: 'olympics', name: 'Olympics', group: 'Sport' },
+  { id: 'sports', name: 'All sports', group: 'Sport', opentdb: [21] },
+
+  { id: 'general', name: 'General knowledge', group: 'Knowledge', opentdb: [9] },
+  { id: 'geography', name: 'Geography', group: 'Knowledge', opentdb: [22] },
+  { id: 'history', name: 'History', group: 'Knowledge', opentdb: [23] },
+  { id: 'science', name: 'Science and space', group: 'Knowledge', opentdb: [17] },
+  { id: 'animals', name: 'Animals', group: 'Knowledge', opentdb: [27] },
+  { id: 'mythology', name: 'Mythology', group: 'Knowledge', opentdb: [20] },
+  { id: 'art', name: 'Art', group: 'Knowledge', opentdb: [25] },
+  { id: 'food', name: 'Food and drink', group: 'Knowledge' },
+  { id: 'politics', name: 'Politics', group: 'Knowledge', opentdb: [24] },
+  { id: 'maths', name: 'Maths', group: 'Knowledge', opentdb: [19] },
+  { id: 'computers', name: 'Computers', group: 'Knowledge', opentdb: [18, 30] },
+  { id: 'technology', name: 'Tech companies', group: 'Knowledge' },
+  { id: 'vehicles', name: 'Cars and vehicles', group: 'Knowledge', opentdb: [28] },
+  { id: 'boardgames', name: 'Board games', group: 'Knowledge', opentdb: [16] },
+];

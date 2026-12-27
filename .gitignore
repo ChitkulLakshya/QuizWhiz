@@ -119,3 +119,6 @@ local.properties
 .windsurf/
 .zencoder/
 google-credentials.json
+
+# Raw facts downloaded by scripts/library
+/.library-cache/
