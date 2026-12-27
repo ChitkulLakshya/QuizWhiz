@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { JoinError, joinGame } from '@/lib/game/engine';
 import type { Quiz } from '@/types/quiz';
 import { cn } from '@/lib/utils';
-import { AVATARS, GameButton } from './parts';
+import { AVATARS, ErrorNote, FIELD, GameButton } from './parts';
 
 const NAME_KEY = 'quizwhiz:name';
 const AVATAR_KEY = 'quizwhiz:avatar';
@@ -47,9 +47,9 @@ export function JoinForm({ quiz, onJoined, label = 'Join game' }: { quiz: Quiz; 
   };
 
   return (
-    <form onSubmit={submit} className="w-full space-y-5 text-left">
+    <form onSubmit={submit} className="w-full space-y-6 text-left">
       <div>
-        <label htmlFor="nickname" className="mb-2 block font-bold">
+        <label htmlFor="nickname" className="mb-2 block text-white/60">
           Nickname
         </label>
         <input
@@ -59,12 +59,12 @@ export function JoinForm({ quiz, onJoined, label = 'Join game' }: { quiz: Quiz; 
           maxLength={20}
           autoComplete="off"
           autoFocus
-          className="h-14 w-full rounded-xl bg-white px-5 text-xl font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-primary"
+          className={cn(FIELD, 'h-16 text-2xl font-medium')}
         />
       </div>
       <fieldset>
-        <legend className="mb-2 font-bold">Avatar</legend>
-        <div className="grid grid-cols-6 gap-2">
+        <legend className="mb-2 text-white/60">Avatar</legend>
+        <div className="grid grid-cols-6 gap-1">
           {AVATARS.map((a) => (
             <button
               key={a}
@@ -73,8 +73,8 @@ export function JoinForm({ quiz, onJoined, label = 'Join game' }: { quiz: Quiz; 
               aria-pressed={a === avatar}
               onClick={() => setAvatar(a)}
               className={cn(
-                'flex aspect-square items-center justify-center rounded-xl text-2xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-                a === avatar ? 'bg-primary' : 'bg-white/10 hover:bg-white/20',
+                'flex aspect-square items-center justify-center rounded-2xl text-3xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+                a === avatar ? 'bg-white/15 ring-2 ring-primary' : 'opacity-60 hover:opacity-100',
               )}
             >
               {a}
@@ -82,11 +82,7 @@ export function JoinForm({ quiz, onJoined, label = 'Join game' }: { quiz: Quiz; 
           ))}
         </div>
       </fieldset>
-      {error && (
-        <p role="alert" className="rounded-xl bg-magenta px-4 py-3 font-bold text-white">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
       <GameButton type="submit" size="lg" className="w-full" disabled={busy || !name.trim()}>
         {busy ? 'Joining...' : label}
       </GameButton>

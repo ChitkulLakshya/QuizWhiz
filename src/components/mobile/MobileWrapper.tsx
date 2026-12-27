@@ -52,7 +52,7 @@ export default function MobileWrapper({ children }: { children: React.ReactNode 
         );
     }
     return (
-        <div className={clsx("min-h-[100dvh]", !isFullScreen(pathname) && "pb-24 md:pb-0", !isFullScreen(pathname) && pathname !== '/' && "pt-8 md:pt-24", pathname !== '/' && "font-display")}>
+        <div className={clsx("min-h-[100dvh] font-display", !isFullScreen(pathname) && "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0")}>
             {children}
         </div>
     );

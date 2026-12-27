@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { getQuizByCode } from '@/lib/firebase-service';
 import { useUser } from '@/hooks/use-user';
 import { JoinForm } from '@/components/game/join-form';
-import { GameButton, Loading } from '@/components/game/parts';
+import { CodeInput, ErrorNote, GameButton, Loading, PAGE_TITLE } from '@/components/game/parts';
 import type { Quiz } from '@/types/quiz';
 
 export default function JoinClient() {
@@ -45,13 +45,14 @@ export default function JoinClient() {
 
   if (isOwner || (busy && linkCode.length === 6 && !quiz && code === linkCode)) return <Loading label="Finding your game" />;
 
+  // On phones everything stays at the top, clear of the keyboard.
   return (
-    <main className="mx-auto flex min-h-[75dvh] w-full max-w-md flex-col justify-center gap-8 px-6 py-8 text-white">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-8 px-5 pb-6 pt-4 text-white md:min-h-[calc(100dvh-10rem)] md:max-w-2xl md:justify-center">
       {quiz ? (
         <>
           <div>
-            <h1 className="font-archivo text-3xl leading-tight">{quiz.title}</h1>
-            <button onClick={() => { setQuiz(null); setCode(''); }} className="mt-3 text-sm font-bold text-white/60 underline underline-offset-4 hover:text-white">
+            <h1 className={PAGE_TITLE}>{quiz.title}</h1>
+            <button onClick={() => { setQuiz(null); setCode(''); }} className="mt-3 min-h-11 text-left text-white/60 underline underline-offset-4 hover:text-white">
               Not your game? Enter another code
             </button>
           </div>
@@ -63,29 +64,26 @@ export default function JoinClient() {
             e.preventDefault();
             if (code.length === 6) find(code);
           }}
-          className="space-y-5"
+          className="flex flex-col gap-8 md:gap-12 md:text-center"
         >
-          <h1 className="font-archivo text-4xl leading-tight md:text-5xl">Join a game</h1>
           <div>
-            <label htmlFor="code" className="mb-2 block font-bold">6-digit game code</label>
-            <input
-              id="code"
-              inputMode="numeric"
-              autoComplete="off"
-              autoFocus
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
-                setError('');
-              }}
-              aria-describedby={error ? 'code-error' : undefined}
-              className="h-20 w-full rounded-2xl bg-white text-center font-archivo text-4xl tracking-[0.2em] text-black outline-none focus-visible:ring-4 focus-visible:ring-primary"
-            />
+            <h1 className={PAGE_TITLE}>Join a game</h1>
+            <label htmlFor="code" className="mt-2 block text-lg text-white/60">6-digit game code</label>
           </div>
-          {error && <p id="code-error" role="alert" className="rounded-xl bg-magenta px-4 py-3 font-bold">{error}</p>}
-          <GameButton type="submit" size="lg" className="w-full" disabled={busy || code.length !== 6}>
-            {busy ? 'Looking...' : 'Continue'}
-          </GameButton>
+          <CodeInput
+            id="code"
+            autoFocus
+            value={code}
+            onChange={(value) => { setCode(value); setError(''); }}
+            aria-describedby={error ? 'code-error' : undefined}
+            className="text-4xl md:text-6xl"
+          />
+          <div className="space-y-4">
+            {error && <ErrorNote id="code-error">{error}</ErrorNote>}
+            <GameButton type="submit" size="lg" arrow className="w-full md:w-auto md:min-w-56" disabled={busy || code.length !== 6}>
+              {busy ? 'Looking...' : 'Continue'}
+            </GameButton>
+          </div>
         </form>
       )}
     </main>

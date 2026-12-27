@@ -16,7 +16,7 @@ import {
 import { auth } from '@/firebase';
 import { logNewUser, sendOtp, sendWelcomeEmailAction } from '@/app/actions/auth-actions';
 import { useUser } from '@/hooks/use-user';
-import { GameButton, Loading } from '@/components/game/parts';
+import { ErrorNote, FIELD as INPUT, GameButton, Loading, PAGE_TITLE } from '@/components/game/parts';
 
 const ERRORS: Record<string, string> = {
   'auth/invalid-credential': 'That email and password don\'t match.',
@@ -32,7 +32,7 @@ const ERRORS: Record<string, string> = {
   'auth/unauthorized-domain': "Google sign-in isn't enabled for this web address.",
 };
 const CANCELLED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
-const FIELD = 'mt-2 h-14 w-full rounded-xl bg-white px-5 text-lg font-normal text-black outline-none focus-visible:ring-4 focus-visible:ring-primary';
+const FIELD = `${INPUT} mt-2 h-14 text-lg`;
 
 const describe = (error: unknown) =>
   (error instanceof FirebaseError && ERRORS[error.code]) || 'Something went wrong. Please try again.';
@@ -133,35 +133,33 @@ export default function LoginClient() {
   };
 
   return (
-    <main className="mx-auto grid min-h-[75dvh] w-full max-w-6xl items-center gap-12 px-6 pb-12 text-white md:px-8 lg:grid-cols-2">
-      <div className="hidden rounded-3xl bg-primary p-12 text-black lg:flex lg:min-h-[34rem] lg:flex-col lg:justify-end">
-        <p className="text-balance font-archivo text-6xl leading-[0.95]">Your quiz, on every phone in the room</p>
-        <p className="mt-5 max-w-sm text-lg">Write it once, share a six-digit code and watch the scores come in.</p>
+    <main className="mx-auto grid w-full max-w-[90rem] gap-8 px-5 pb-12 pt-4 text-white lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-2 lg:items-center lg:gap-24 lg:px-8">
+      <div className="lg:self-center">
+        <h1 className={PAGE_TITLE}>{mode === 'login' ? 'Sign in to host' : mode === 'signup' ? 'Create your account' : 'Check your email'}</h1>
+        <p className="mt-3 max-w-sm text-lg text-white/60">{mode === 'code' ? `We sent a 6-digit code to ${email}.` : 'Your quizzes and results stay with your account.'}</p>
       </div>
-      <form onSubmit={submit} className="mx-auto w-full max-w-md space-y-5">
-        <h1 className="font-archivo text-4xl">{mode === 'login' ? 'Sign in to host' : mode === 'signup' ? 'Create your account' : 'Check your email'}</h1>
+      <form onSubmit={submit} className="w-full max-w-md space-y-5 lg:justify-self-end">
         {mode === 'code' ? (
           <>
-            <p className="text-white/70">We sent a 6-digit code to {email}.</p>
-            <label className="block font-bold">
+            <label className="block text-white/60">
               Code
-              <input inputMode="numeric" autoComplete="one-time-code" autoFocus required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} className={`${FIELD} text-center font-archivo text-3xl tracking-[0.2em]`} />
+              <input inputMode="numeric" autoComplete="one-time-code" autoFocus required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} className={`${FIELD} text-center font-medium text-3xl tracking-[0.2em]`} />
             </label>
           </>
         ) : (
           <>
-            <label className="block font-bold">
+            <label className="block text-white/60">
               Email
               <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={FIELD} />
             </label>
-            <label className="block font-bold">
+            <label className="block text-white/60">
               Password
               <input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required value={password} onChange={(e) => setPassword(e.target.value)} className={FIELD} />
             </label>
           </>
         )}
-        {error && <p role="alert" className="rounded-xl bg-magenta px-4 py-3 font-bold">{error}</p>}
-        {notice && <p role="status" className="rounded-xl bg-white/10 px-4 py-3 font-bold">{notice}</p>}
+        {error && <ErrorNote>{error}</ErrorNote>}
+        {notice && <p role="status" className="rounded-2xl bg-white/10 px-4 py-3">{notice}</p>}
         <GameButton type="submit" size="lg" className="w-full" disabled={busy || (mode === 'code' && code.length !== 6)}>
           {busy ? 'One moment...' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Email me a code' : 'Create account'}
         </GameButton>
@@ -184,5 +182,5 @@ export default function LoginClient() {
 }
 
 function TextButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" onClick={onClick} className="py-2 font-bold text-white/80 underline underline-offset-4 hover:text-primary">{children}</button>;
+  return <button type="button" onClick={onClick} className="min-h-11 text-white/60 transition-colors hover:text-white">{children}</button>;
 }

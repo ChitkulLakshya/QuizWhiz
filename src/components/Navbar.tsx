@@ -3,79 +3,38 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import clsx from 'clsx';
-import { useEffect, useState } from 'react';
+import { Settings } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import MobileNav from './mobile-nav';
 import { NAV_ITEMS, isFullScreen } from './nav-items';
 
+/** Phone: logo and settings on top, the menu at the bottom. Laptop: one line on top. */
 export default function Navbar() {
-    const pathname = usePathname();
-    const [scrolled, setScrolled] = useState(false);
-    useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 20);
-        };
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    if (isFullScreen(pathname)) return null;
-
-    return (
-        <>
-            {/* DESKTOP NAV (Visible on md+ on all pages) */}
-            {(
-                <header
-                    className={clsx(
-                        "hidden md:flex fixed top-0 left-0 right-0 z-50 transition-all duration-300 items-center justify-between px-8 py-4",
-                        scrolled ? "bg-background/70 backdrop-blur-md border-b border-border/50" : "bg-transparent"
-                    )}
-                >
-                    {/* Logo Area */}
-                    <Link href="/" className="flex items-center gap-2 group">
-                        <Image
-                            src="/logo.png"
-                            alt="QuizWhiz Logo"
-                            width={32}
-                            height={32}
-                            className="rounded-lg group-hover:scale-110 transition-transform duration-200"
-                        />
-                        <span className="text-xl font-bold tracking-tight font-space-grotesk text-foreground">
-                            Quiz<span className="text-primary">Whiz</span>
-                        </span>
-                    </Link>
-
-                    {/* Desktop Navigation Links (Right Side) */}
-                    <nav className="flex items-center gap-8">
-                        {NAV_ITEMS.map((item) => {
-                            const isActive = item.match(pathname);
-                            const Icon = item.icon;
-
-                            return (
-                                <Link
-                                    key={item.name}
-                                    href={item.href}
-                                    className={clsx(
-                                        "flex items-center gap-2 text-sm font-medium transition-all duration-200 relative py-2",
-                                        isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                                    )}
-                                >
-                                    <Icon className={clsx("w-4 h-4", isActive ? "text-primary" : "text-muted-foreground")} />
-                                    <span>{item.name}</span>
-                                    {isActive && (
-                                        <span className="absolute bottom-0 left-0 w-full h-[2px] bg-primary rounded-full animate-in fade-in zoom-in duration-300" />
-                                    )}
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                </header>
-            )}
-
-            {/* MOBILE NAV (bottom bar for small screens) */}
-            <div>
-                <MobileNav />
-            </div>
-        </>
-    );
+  const pathname = usePathname();
+  if (isFullScreen(pathname)) return null;
+  return (
+    <>
+      <header className="pt-[env(safe-area-inset-top)] text-white md:sticky md:top-0 md:z-50 md:bg-background/90 md:backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-[90rem] items-center justify-between px-5 md:h-16 md:px-8">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg text-lg font-medium tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+          <Image src="/logo.png" alt="" width={28} height={28} className="rounded-md" />
+          QuizWhiz
+        </Link>
+        <div className="flex items-center gap-8">
+          <nav aria-label="Main" className="hidden gap-8 md:flex">
+            {NAV_ITEMS.slice(1).map(({ name, href, match }) => (
+              <Link key={name} href={href} aria-current={match(pathname) ? 'page' : undefined} className={cn('py-3 transition-colors hover:text-white', match(pathname) ? 'text-primary' : 'text-white/60')}>
+                {name}
+              </Link>
+            ))}
+          </nav>
+          <Link href="/settings" aria-label="Settings" title="Settings" className={cn('-mr-3 flex h-11 w-11 items-center justify-center transition-colors hover:text-white', pathname.startsWith('/settings') ? 'text-primary' : 'text-white/60')}>
+            <Settings className="h-5 w-5" />
+          </Link>
+        </div>
+        </div>
+      </header>
+      <MobileNav />
+    </>
+  );
 }

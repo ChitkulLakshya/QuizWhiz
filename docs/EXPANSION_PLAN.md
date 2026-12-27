@@ -181,6 +181,8 @@ The current AI button needs a valid Google key. Once A and B work, that button a
 
 ## 7. The landing page
 
+Status: built, except sections 4 and 5, which wait for those features. See [UI_PLAN.md](UI_PLAN.md) for what was built and how it differs on a phone and a laptop.
+
 **Idea: the page is a game you are already in.** Visitors answer a real question before they read a word about features.
 
 Same palette: near-black, lime, magenta, white.

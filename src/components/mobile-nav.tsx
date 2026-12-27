@@ -2,25 +2,28 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils';
 import { NAV_ITEMS } from './nav-items';
 
 export default function MobileNav() {
   const pathname = usePathname();
+  const at = NAV_ITEMS.findIndex(({ match }) => match(pathname));
   return (
-    <nav aria-label="Main" className="fixed bottom-0 left-0 z-50 w-full border-t border-white/10 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <ul className="mx-auto flex max-w-md justify-between px-3 py-2">
-        {NAV_ITEMS.map(({ name, href, icon: Icon, match }) => {
-          const active = match(pathname);
-          return (
-            <li key={name} className="flex-1">
-              <Link href={href} aria-current={active ? 'page' : undefined} className={clsx('flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold', active ? 'text-primary' : 'text-white/60')}>
-                <span className={clsx('rounded-full px-4 py-1', active && 'bg-primary text-black')}><Icon aria-hidden className="h-5 w-5" /></span>
-                {name}
-              </Link>
-            </li>
-          );
-        })}
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+      <ul className="relative mx-auto flex max-w-md">
+        <li
+          aria-hidden
+          className={cn('absolute left-0 top-0 h-0.5 bg-primary transition-transform duration-300 ease-out motion-reduce:transition-none', at < 0 && 'hidden')}
+          style={{ width: `${100 / NAV_ITEMS.length}%`, transform: `translateX(${at * 100}%)` }}
+        />
+        {NAV_ITEMS.map(({ name, href, icon: Icon }, i) => (
+          <li key={name} className="flex-1">
+            <Link href={href} aria-current={i === at ? 'page' : undefined} className={cn('flex h-16 flex-col items-center justify-center gap-1 text-xs transition-colors', i === at ? 'text-white' : 'text-white/60')}>
+              <Icon aria-hidden className="h-5 w-5" />
+              {name}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

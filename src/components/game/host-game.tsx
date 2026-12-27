@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import QRCode from 'react-qr-code';
-import { Copy, Maximize, Volume2, VolumeX, X } from 'lucide-react';
+import { ChevronDown, Copy, Maximize, Volume2, VolumeX, X } from 'lucide-react';
 import {
   endGame,
   openLobby,
@@ -27,6 +27,7 @@ import { useAnswerKeys } from '@/hooks/use-answer-keys';
 import { useToast } from '@/hooks/use-toast';
 import type { GameSettings, Participant, Question, Quiz } from '@/types/quiz';
 import { JoinForm } from './join-form';
+import { cn } from '@/lib/utils';
 import { DoublePoints } from './player-game';
 import { SettingsToggles } from './settings-toggles';
 import {
@@ -37,11 +38,12 @@ import {
   GameLink,
   GetReady,
   Loading,
-  Panel,
   Podium,
+  RESULT_TITLE,
   ResultBars,
   StandingsList,
   TimerBar,
+  questionText,
 } from './parts';
 
 const Confetti = dynamic(() => import('react-confetti'), { ssr: false });
@@ -198,7 +200,7 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
   if (questions.length === 0) {
     return (
       <FullScreenMessage title="This quiz has no questions yet">
-        <Link href={`/host/create?quizId=${quiz.id}`} className="font-bold text-primary underline underline-offset-4">Add questions</Link>
+        <Link href={`/host/create?quizId=${quiz.id}`} className="font-medium text-primary underline underline-offset-4">Add questions</Link>
       </FullScreenMessage>
     );
   }
@@ -209,52 +211,52 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background text-white">
-      <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3 md:px-8">
-        <p className="min-w-0 flex-1 truncate font-bold">{quiz.title}</p>
+      <header className="flex shrink-0 items-center gap-2 px-5 py-3 lg:gap-4 lg:px-16 lg:py-6">
+        <p className="min-w-0 flex-1 truncate font-medium">{quiz.title}</p>
         {quiz.status === 'active' && (
           <>
             <span className="whitespace-nowrap text-white/60">{index + 1} of {total}</span>
-            <span className="hidden whitespace-nowrap rounded-xl bg-white/10 px-3 py-1.5 font-mono font-bold sm:block" title="Game code">
-              {quiz.code}
-            </span>
+            <span className="hidden whitespace-nowrap font-medium tabular-nums sm:block" title="Game code">{quiz.code.slice(0, 3)} {quiz.code.slice(3)}</span>
           </>
         )}
         <IconButton label={sounds.isMuted ? 'Turn sound on' : 'Turn sound off'} onClick={sounds.toggleMute}>
           {sounds.isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
         </IconButton>
-        <IconButton label="Full screen" className="hidden md:flex" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>
+        <IconButton label="Full screen" className="hidden lg:flex" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>
           <Maximize className="h-5 w-5" />
         </IconButton>
         {quiz.status === 'active' ? (
-          <GameButton variant="dark" disabled={busy || !revealed} title={revealed ? undefined : 'Available after this question'} onClick={() => window.confirm('End the game now and show the final results?') && run(() => endGame(quiz.id, players))}>
+          <button disabled={busy || !revealed} title={revealed ? undefined : 'Available after this question'} onClick={() => window.confirm('End the game now and show the final results?') && run(() => endGame(quiz.id, players))} className="min-h-11 whitespace-nowrap text-white/60 transition-colors hover:text-white disabled:opacity-40">
             End game
-          </GameButton>
+          </button>
         ) : (
-          <Link href="/admin" className="rounded-xl px-3 py-2.5 text-sm font-bold text-white/70 hover:bg-white/10 hover:text-white">Exit</Link>
+          <Link href="/admin" className="py-2.5 text-white/60 transition-colors hover:text-white">Exit</Link>
         )}
       </header>
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-6 md:px-8">
+      <main className="flex w-full flex-1 flex-col px-5 pb-6 lg:px-16 lg:pb-12">
         {(quiz.status === 'lobby' || quiz.status === 'draft') && (
           <Lobby quiz={quiz} players={players} me={me} settings={settings} total={total} busy={busy} onStart={next} />
         )}
 
         {quiz.status === 'active' && quiz.live && !revealed && (
-          <div className="flex flex-1 flex-col gap-6">
-            {quiz.live.doublePoints && <DoublePoints />}
-            <h1 className="text-balance text-3xl font-bold leading-tight md:text-5xl lg:text-6xl">{quiz.live.questionText}</h1>
+          <div className="flex flex-1 flex-col gap-6 lg:gap-10">
+            <div className="flex flex-1 flex-col items-start justify-center gap-4 lg:justify-start lg:pt-6">
+              {quiz.live.doublePoints && <DoublePoints />}
+              {!(asking && clock.leadLeft > 0) && <TimerBar timeLeft={asking ? clock.timeLeft : 0} limitSec={quiz.live.timeLimit} />}
+              <h1 className={cn(questionText(quiz.live.questionText, true), 'max-w-6xl')}>{quiz.live.questionText}</h1>
+            </div>
             {asking && clock.leadLeft > 0 ? (
-              <div className="flex flex-1 items-center justify-center"><GetReady leadLeft={clock.leadLeft} /></div>
+              <GetReady leadLeft={clock.leadLeft} />
             ) : (
               <>
-                <TimerBar timeLeft={asking ? clock.timeLeft : 0} limitSec={quiz.live.timeLimit} />
-                <div className="grid flex-1 content-center gap-5 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-4">
                   {quiz.live.options.map((option, i) => (
                     <AnswerTile
                       key={i}
                       index={i}
                       text={option}
-                      className="md:min-h-36 lg:min-h-44"
+                      className="lg:min-h-24 lg:px-8 xl:min-h-28 lg:[&>span]:text-3xl"
                       onSelect={me ? () => submitAnswer(quiz.id, uid, index, i).catch(() => toast({ variant: 'destructive', title: "Your answer didn't go through" })) : undefined}
                       disabled={!answersOpen || myChoice !== undefined}
                       state={myChoice === undefined ? 'idle' : myChoice === i ? 'chosen' : 'dimmed'}
@@ -264,14 +266,14 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
                 {me && <HostKeys active={answersOpen && myChoice === undefined} count={quiz.live.options.length} onAnswer={(i) => submitAnswer(quiz.id, uid, index, i).catch(() => {})} />}
               </>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <p className="text-lg" aria-live="polite">
-                <span className="font-archivo text-3xl text-primary tabular-nums">{answered}</span>
+            <div className="flex min-h-14 flex-wrap items-center justify-between gap-4">
+              <p className="text-lg lg:text-2xl" aria-live="polite">
+                <span className="font-medium tabular-nums">{answered}</span>
                 <span className="text-white/60"> of {players.length} answered</span>
               </p>
               {revealFailed ? (
                 <div className="flex items-center gap-4">
-                  <p role="alert" className="font-bold">Scoring didn't finish.</p>
+                  <p role="alert" className="font-medium">Scoring didn't finish.</p>
                   <GameButton onClick={reveal}>Try again</GameButton>
                 </div>
               ) : (
@@ -284,17 +286,17 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
         )}
 
         {revealed && quiz.live && quiz.reveal && (
-          <div className="flex flex-1 flex-col gap-6">
-            <h1 className="text-balance text-2xl font-bold leading-snug md:text-4xl">{quiz.live.questionText}</h1>
-            <div className="grid flex-1 content-start gap-6 lg:grid-cols-2">
+          <div className="flex flex-1 flex-col gap-8">
+            <div className="grid flex-1 content-start gap-10 lg:grid-cols-2 lg:content-center lg:gap-24">
               <div>
-                <ResultBars options={quiz.live.options} counts={quiz.reveal.optionCounts} correct={quiz.reveal.correctOptionIndex} />
-                {quiz.reveal.explanation && <p className="mt-5 max-w-prose text-lg text-white/80">{quiz.reveal.explanation}</p>}
+                <h1 className={questionText(quiz.live.questionText)}>{quiz.live.questionText}</h1>
+                <div className="mt-8 lg:mt-12"><ResultBars options={quiz.live.options} counts={quiz.reveal.optionCounts} correct={quiz.reveal.correctOptionIndex} /></div>
+                {quiz.reveal.explanation && <p className="mt-6 max-w-prose text-lg text-white/60">{quiz.reveal.explanation}</p>}
               </div>
-              <Panel title="Leaderboard"><StandingsList rows={quiz.standings ?? []} highlight={me?.id} showGain /></Panel>
+              <section aria-label="Leaderboard" className="lg:self-center lg:[&_li]:py-4 lg:[&_li]:text-2xl"><StandingsList rows={quiz.standings ?? []} highlight={me?.id} showGain /></section>
             </div>
-            <div className="sticky bottom-0 -mx-4 flex justify-end bg-background/90 px-4 py-4 backdrop-blur md:-mx-8 md:px-8">
-              <GameButton size="lg" className="w-full sm:w-auto" disabled={busy} onClick={next}>
+            <div className="sticky bottom-0 -mx-5 flex justify-end bg-background px-5 py-4 lg:static lg:mx-0 lg:p-0">
+              <GameButton size="lg" arrow className="w-full lg:w-auto" disabled={busy} onClick={next}>
                 {isLast ? 'Show final results' : 'Next question'}
                 {advanceIn !== null && ` (${advanceIn})`}
               </GameButton>
@@ -303,25 +305,34 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
         )}
 
         {quiz.status === 'completed' && (
-          <div className="flex flex-1 flex-col items-center gap-8 pt-4">
+          <div className="grid flex-1 content-between gap-10 pt-6 lg:grid-cols-2 lg:content-center lg:gap-16">
             <div className="pointer-events-none fixed inset-0 motion-reduce:hidden" aria-hidden>
               <Confetti recycle={false} numberOfPieces={350} colors={['#ccff00', '#b00b69', '#ffffff']} />
             </div>
-            <h1 className="text-center font-archivo text-4xl md:text-6xl">
-              {quiz.standings?.length ? `${quiz.standings[0].name} wins` : 'Game over'}
-            </h1>
-            <Podium standings={quiz.standings ?? []} />
-            {quiz.standings && quiz.standings.length > 3 && (
-              <div className="w-full max-w-2xl"><StandingsList rows={quiz.standings.slice(3)} highlight={me?.id} /></div>
-            )}
-            <div className="flex flex-wrap justify-center gap-4 pb-8">
-              <GameButton size="lg" disabled={busy} onClick={() => run(() => restartGame(quiz.id, total))}>Play again</GameButton>
-              <GameLink href={`/host/report?quizId=${quiz.id}`} size="lg" variant="secondary">See the report</GameLink>
+            <div className="flex flex-col justify-center gap-8">
+              <h1 className={cn(RESULT_TITLE, 'break-words')}>
+                {quiz.standings?.length ? `${quiz.standings[0].name} wins` : 'Game over'}
+              </h1>
+              <div className="hidden gap-3 lg:flex"><EndActions quiz={quiz} busy={busy} onAgain={() => run(() => restartGame(quiz.id, total))} /></div>
             </div>
+            <div className="space-y-8">
+              <Podium standings={quiz.standings ?? []} />
+              {quiz.standings && quiz.standings.length > 3 && <StandingsList rows={quiz.standings.slice(3)} highlight={me?.id} />}
+            </div>
+            <div className="grid gap-3 lg:hidden"><EndActions quiz={quiz} busy={busy} onAgain={() => run(() => restartGame(quiz.id, total))} /></div>
           </div>
         )}
       </main>
     </div>
+  );
+}
+
+function EndActions({ quiz, busy, onAgain }: { quiz: Quiz; busy: boolean; onAgain: () => void }) {
+  return (
+    <>
+      <GameButton size="lg" disabled={busy} onClick={onAgain}>Play again</GameButton>
+      <GameLink href={`/host/report?quizId=${quiz.id}`} size="lg" variant="secondary">See the report</GameLink>
+    </>
   );
 }
 
@@ -332,7 +343,7 @@ function HostKeys({ active, count, onAnswer }: { active: boolean; count: number;
 
 function IconButton({ label, onClick, className = 'flex', children }: { label: string; onClick: () => void; className?: string; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} aria-label={label} title={label} className={`${className} h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white`}>
+    <button onClick={onClick} aria-label={label} title={label} className={`${className} h-11 w-11 shrink-0 items-center justify-center text-white/60 transition-colors hover:text-white`}>
       {children}
     </button>
   );
@@ -364,34 +375,30 @@ function Lobby({ quiz, players, me, settings, total, busy, onStart }: LobbyProps
   };
 
   return (
-    <div className="grid flex-1 content-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="space-y-6">
-        <section className="rounded-3xl bg-primary p-6 text-black md:p-8">
-          <p className="break-words text-lg font-bold">Join at {new URL(url).host}/join</p>
-          <p className="mt-1 whitespace-nowrap font-archivo text-[clamp(3rem,6.2vw,5.75rem)] leading-none tracking-tight" aria-label={`Game code ${quiz.code}`}>
-            {quiz.code.slice(0, 3)} {quiz.code.slice(3)}
-          </p>
-          <div className="mt-6 flex items-end justify-between gap-4">
-            <div className="rounded-2xl bg-white p-3"><QRCode value={url} size={148} /></div>
-            <GameButton variant="dark" onClick={copy}><Copy aria-hidden className="h-4 w-4" /> Copy link</GameButton>
-          </div>
-        </section>
-        <Panel title="Game settings">
-          <SettingsToggles value={settings} onChange={(s) => updateSettings(quiz.id, s).catch(failed)} />
-        </Panel>
-      </div>
+    <div className="flex flex-1 flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-center lg:gap-24">
+      <section>
+        <p className="break-words text-lg text-white/60 lg:text-2xl">Join at <span className="text-white">{new URL(url).host}/join</span></p>
+        <p className="whitespace-nowrap text-[clamp(4rem,21vw,6rem)] font-medium leading-none tracking-tighter text-primary tabular-nums lg:text-[clamp(6rem,10.5vw,12rem)]" aria-label={`Game code ${quiz.code}`}>
+          {quiz.code.slice(0, 3)} {quiz.code.slice(3)}
+        </p>
+        <div className="mt-6 flex items-end gap-6 lg:mt-12">
+          <div className="w-28 rounded-2xl bg-white p-3 lg:w-44"><QRCode value={url} size={256} className="h-auto w-full" /></div>
+          <GameButton variant="secondary" onClick={copy}><Copy aria-hidden className="h-4 w-4" /> Copy link</GameButton>
+        </div>
+      </section>
 
-      <div className="flex flex-col gap-6">
-        <Panel className="flex-1" title={players.length === 1 ? '1 player' : `${players.length} players`}>
+      <div className="flex flex-1 flex-col gap-8 lg:min-h-[60vh] lg:self-stretch">
+        <section className="flex-1 border-t border-white/10 pt-6 lg:border-0">
+          <h2 className="text-xl font-medium tracking-tight lg:text-3xl">{players.length === 1 ? '1 player' : `${players.length} players`}</h2>
           {players.length === 0 ? (
-            <p className="py-10 text-center text-lg text-white/60">Players appear here when they enter the code.</p>
+            <p className="mt-2 text-lg text-white/60">Players appear here when they enter the code.</p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
               {players.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-white/5 py-2 pl-3 pr-1 motion-safe:animate-in motion-safe:zoom-in-75">
+                <li key={p.id} className="group flex items-center gap-3 border-b border-white/10 py-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
                   <Avatar name={p.name} avatar={p.avatar} />
-                  <span className="min-w-0 flex-1 truncate font-bold">{p.name}</span>
-                  <button aria-label={`Remove ${p.name}`} title="Remove" onClick={() => removePlayer(quiz.id, p.id).catch(failed)} className="flex h-11 w-9 items-center justify-center rounded-lg text-white/40 hover:text-white">
+                  <span className="min-w-0 flex-1 truncate text-lg font-medium">{p.name}</span>
+                  <button aria-label={`Remove ${p.name}`} title="Remove" onClick={() => removePlayer(quiz.id, p.id).catch(failed)} className="-mr-3 flex h-11 w-11 items-center justify-center text-white/40 transition-colors hover:text-white">
                     <X className="h-4 w-4" />
                   </button>
                 </li>
@@ -399,15 +406,21 @@ function Lobby({ quiz, players, me, settings, total, busy, onStart }: LobbyProps
             </ul>
           )}
           {joining && !me && (
-            <div className="mt-8 max-w-md border-t border-white/10 pt-6">
+            <div className="mt-8 max-w-md">
               <JoinForm quiz={quiz} label="Add me" onJoined={() => setJoining(false)} />
             </div>
           )}
-        </Panel>
-        <div className="sticky bottom-0 flex flex-col gap-4 bg-background/90 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-end">
-          <span className="text-white/60 sm:mr-auto">{total} {total === 1 ? 'question' : 'questions'}</span>
-          {!me && !joining && <GameButton variant="dark" size="lg" onClick={() => setJoining(true)}>Play along</GameButton>}
-          <GameButton size="lg" disabled={busy || players.length === 0} onClick={onStart}>Start game</GameButton>
+        </section>
+        <details className="group/settings border-t border-white/10">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between rounded-lg text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+            Game settings, {total} {total === 1 ? 'question' : 'questions'}
+            <ChevronDown aria-hidden className="h-5 w-5 transition-transform group-open/settings:rotate-180" />
+          </summary>
+          <div className="pb-6 pt-2"><SettingsToggles value={settings} onChange={(s) => updateSettings(quiz.id, s).catch(failed)} /></div>
+        </details>
+        <div className="sticky bottom-0 -mx-5 flex gap-3 bg-background px-5 py-4 lg:static lg:mx-0 lg:p-0">
+          {!me && !joining && <GameButton variant="secondary" size="lg" className="flex-1 px-4 lg:flex-none lg:px-8" onClick={() => setJoining(true)}>Play along</GameButton>}
+          <GameButton size="lg" className="flex-1 px-4" disabled={busy || players.length === 0} onClick={onStart}>Start game</GameButton>
         </div>
       </div>
     </div>

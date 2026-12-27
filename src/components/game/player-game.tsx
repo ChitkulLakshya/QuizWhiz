@@ -12,7 +12,7 @@ import { buzz } from '@/lib/preferences';
 import { cn } from '@/lib/utils';
 import type { Participant, Quiz } from '@/types/quiz';
 import { JoinForm } from './join-form';
-import { AnswerTile, Avatar, FullScreenMessage, GameLink, GetReady, Loading, Podium, StandingsList, TimerBar } from './parts';
+import { AnswerTile, Avatar, FullScreenMessage, GameLink, GetReady, Loading, PAGE_TITLE, Podium, QuestionStage, RESULT_TITLE, ResultStage, questionText, StandingsList, TimerBar } from './parts';
 
 const ordinal = (n: number) => {
   const suffix = ['th', 'st', 'nd', 'rd'];
@@ -46,13 +46,13 @@ export function PlayerGame({ quiz, uid }: { quiz: Quiz; uid: string | null }) {
     if (wasIn.current) {
       return (
         <FullScreenMessage title="The host removed you from this game">
-          <Link href="/" className="font-bold text-primary underline underline-offset-4">Back to home</Link>
+          <Link href="/" className="font-medium text-primary underline underline-offset-4">Back to home</Link>
         </FullScreenMessage>
       );
     }
     return (
-      <main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center gap-8 px-6 py-10 text-white">
-        <h1 className="font-archivo text-3xl leading-tight">{quiz.title}</h1>
+      <main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col gap-8 px-5 py-8 text-white lg:justify-center">
+        <h1 className="text-balance text-4xl font-medium tracking-tight">{quiz.title}</h1>
         <JoinForm quiz={quiz} onJoined={setPlayerId} />
       </main>
     );
@@ -118,31 +118,27 @@ function Playing({ quiz, me }: { quiz: Quiz; me: Participant }) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background text-white">
-      <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+      <header className="flex shrink-0 items-center gap-3 px-5 py-3 lg:px-16 lg:py-6">
         <Avatar name={me.name} avatar={me.avatar} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-bold leading-tight">{me.name}</p>
-          <p className="text-sm text-white/60">
-            {quiz.status === 'active' ? `Question ${index + 1} of ${quiz.questionCount ?? '?'}` : quiz.title}
-          </p>
-        </div>
+        <p className="min-w-0 flex-1 truncate font-medium">{me.name}</p>
+        {quiz.status === 'active' && <span className="whitespace-nowrap text-white/60">{index + 1} of {quiz.questionCount ?? '?'}</span>}
         {me.currentStreak > 1 && quiz.status === 'active' && (
-          <span className="flex items-center gap-1 rounded-xl bg-magenta px-3 py-1.5 font-bold" title="Correct answers in a row">
-            <Flame aria-hidden className="h-4 w-4" /> {me.currentStreak}
+          <span className="flex items-center gap-1 font-medium" title="Correct answers in a row">
+            <Flame aria-hidden className="h-4 w-4 text-[#ff4da6]" /> {me.currentStreak}
             <span className="sr-only">correct in a row</span>
           </span>
         )}
-        <span className="font-mono text-lg font-bold tabular-nums">{me.totalScore.toLocaleString()}</span>
-        <button onClick={toggleMute} aria-label={isMuted ? 'Turn sound on' : 'Turn sound off'} className="flex h-11 w-11 items-center justify-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white">
+        <span className="text-lg font-medium tabular-nums">{me.totalScore.toLocaleString()}</span>
+        <button onClick={toggleMute} aria-label={isMuted ? 'Turn sound on' : 'Turn sound off'} className="-mr-3 flex h-11 w-11 items-center justify-center text-white/60 transition-colors hover:text-white">
           {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
         </button>
       </header>
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-6 md:px-8">
+      <main className={cn('flex w-full flex-1 flex-col', !revealed && 'px-5 pb-6 lg:px-16 lg:pb-16')}>
         {(quiz.status === 'lobby' || quiz.status === 'draft') && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-            <Avatar name={me.name} avatar={me.avatar} className="h-32 w-32 rounded-3xl bg-primary text-7xl motion-safe:animate-in motion-safe:zoom-in-50" />
-            <h1 className="font-archivo text-4xl md:text-5xl">You're in, {me.name}</h1>
+          <div className="flex flex-1 flex-col justify-end gap-4 pb-8 lg:items-center lg:justify-center lg:text-center">
+            <Avatar name={me.name} avatar={me.avatar} className="h-24 w-24 text-8xl motion-safe:animate-in motion-safe:zoom-in-75 lg:h-36 lg:w-36 lg:text-9xl" />
+            <h1 className={PAGE_TITLE}>You're in, {me.name}</h1>
             <p className="text-lg text-white/60">
               {(quiz.participantCount ?? 0) > 1 ? `${quiz.participantCount} players are waiting for the host to start.` : 'Waiting for the host to start.'}
             </p>
@@ -150,79 +146,72 @@ function Playing({ quiz, me }: { quiz: Quiz; me: Participant }) {
         )}
 
         {quiz.status === 'active' && live && !revealed && (
-          <div className="flex flex-1 flex-col gap-6">
+          <QuestionStage question={<>
             {live.doublePoints && <DoublePoints />}
-            <h1 className="text-balance text-2xl font-bold leading-snug md:text-4xl">{live.questionText}</h1>
+            {!(asking && clock.leadLeft > 0) && <TimerBar timeLeft={asking ? clock.timeLeft : 0} limitSec={live.timeLimit} />}
+            <h1 className={questionText(live.questionText)}>{live.questionText}</h1>
+          </>}>
             {asking && clock.leadLeft > 0 ? (
               <GetReady leadLeft={clock.leadLeft} />
             ) : (
               <>
-                <TimerBar timeLeft={asking ? clock.timeLeft : 0} limitSec={live.timeLimit} />
-                <div className="grid flex-1 content-end gap-4 pb-3 md:grid-cols-2 md:content-center">
-                  {live.options.map((option, i) => (
-                    <AnswerTile
-                      key={i}
-                      index={i}
-                      text={option}
-                      onSelect={() => answer(i)}
-                      disabled={!open || choice !== undefined}
-                      state={choice === undefined ? (open ? 'idle' : 'dimmed') : choice === i ? 'chosen' : 'dimmed'}
-                    />
-                  ))}
-                </div>
-                <p aria-live="polite" className="min-h-7 text-center text-lg font-bold text-white/70">
+                {live.options.map((option, i) => (
+                  <AnswerTile
+                    key={i}
+                    index={i}
+                    text={option}
+                    onSelect={() => answer(i)}
+                    disabled={!open || choice !== undefined}
+                    state={choice === undefined ? (open ? 'idle' : 'dimmed') : choice === i ? 'chosen' : 'dimmed'}
+                  />
+                ))}
+                <p aria-live="polite" className="min-h-7 pt-1 text-white/60">
                   {choice !== undefined ? 'Answer locked in' : open ? '' : "Time's up"}
                 </p>
               </>
             )}
-          </div>
+          </QuestionStage>
         )}
 
         {revealed && live && (
-          <div className="flex flex-1 flex-col gap-6">
-            <div
-              role="status"
-              className={cn(
-                'rounded-3xl px-6 py-8 text-center motion-safe:animate-in motion-safe:zoom-in-95',
-                result?.correct ? 'bg-primary text-black' : 'bg-magenta text-white',
-              )}
-            >
-              <h1 className="font-archivo text-4xl md:text-6xl">
-                {!result ? 'Scoring...' : result.correct ? 'Correct' : choice === undefined ? 'No answer' : 'Not this time'}
-              </h1>
-              {result?.correct && (
-                <p className="mt-3 text-xl font-bold">
-                  +{result.points.toLocaleString()} points
-                  {result.streakBonus > 0 && ` (${result.streakBonus.toLocaleString()} for your streak)`}
-                </p>
-              )}
-              {result && me.rank && <p className="mt-1 text-lg">You're in {ordinal(me.rank)} place</p>}
-            </div>
+          <ResultStage good={!!result?.correct} headline={<>
+            <h1 className={RESULT_TITLE}>
+              {!result ? 'Scoring...' : result.correct ? 'Correct' : choice === undefined ? 'No answer' : 'Not this time'}
+            </h1>
+            {result?.correct && (
+              <p>
+                +{result.points.toLocaleString()} points
+                {result.streakBonus > 0 && ` (${result.streakBonus.toLocaleString()} for your streak)`}
+              </p>
+            )}
+            {result && me.rank && <p>You're in {ordinal(me.rank)} place</p>}
+          </>}>
             <div>
-              <h2 className="mb-1 text-white/60">{live.questionText}</h2>
-              <p className="text-2xl font-bold text-primary">{live.options[quiz.reveal!.correctOptionIndex]}</p>
-              {quiz.reveal!.explanation && <p className="mt-2 max-w-prose text-white/80">{quiz.reveal!.explanation}</p>}
+              <h2 className="text-white/60">{live.questionText}</h2>
+              <p className="mt-1 text-2xl font-medium tracking-tight lg:text-4xl">{live.options[quiz.reveal!.correctOptionIndex]}</p>
+              {quiz.reveal!.explanation && <p className="mt-2 max-w-prose text-white/60">{quiz.reveal!.explanation}</p>}
             </div>
             <StandingsList rows={quiz.standings ?? []} highlight={me.id} showGain />
-          </div>
+          </ResultStage>
         )}
 
         {quiz.status === 'completed' && (
-          <div className="flex flex-1 flex-col items-center gap-8 pt-6">
-            <div className="text-center">
-              <h1 className="font-archivo text-4xl md:text-6xl">
+          <div className="grid flex-1 content-start gap-10 pt-6 lg:grid-cols-2 lg:content-center lg:items-end lg:gap-16">
+            <div className="space-y-4 lg:self-center">
+              <h1 className={RESULT_TITLE}>
                 {me.rank === 1 ? 'You won!' : me.rank ? `You finished ${ordinal(me.rank)}` : 'Game over'}
               </h1>
-              <p className="mt-3 text-lg text-white/70">
+              <p className="text-lg text-white/60">
                 {Object.values(me.results ?? {}).filter((r) => r.correct).length} of {quiz.questionCount ?? 0} correct
                 {(me.bestStreak ?? 0) > 1 && `, best streak ${me.bestStreak}`}
               </p>
+              <GameLink href="/play" size="lg" arrow className="hidden lg:inline-flex">Play another quiz</GameLink>
             </div>
-            <Podium standings={quiz.standings ?? []} />
-            {quiz.standings && quiz.standings.length > 3 && (
-              <div className="w-full max-w-2xl"><StandingsList rows={quiz.standings.slice(3)} highlight={me.id} /></div>
-            )}
-            <GameLink href="/play" size="lg" className="mb-8">Play another quiz</GameLink>
+            <div className="space-y-8">
+              <Podium standings={quiz.standings ?? []} />
+              {quiz.standings && quiz.standings.length > 3 && <StandingsList rows={quiz.standings.slice(3)} highlight={me.id} />}
+            </div>
+            <GameLink href="/play" size="lg" arrow className="lg:hidden">Play another quiz</GameLink>
           </div>
         )}
       </main>
@@ -231,9 +220,5 @@ function Playing({ quiz, me }: { quiz: Quiz; me: Participant }) {
 }
 
 export function DoublePoints() {
-  return (
-    <span className="inline-flex w-fit items-center rounded-xl bg-magenta px-4 py-1.5 font-bold text-white motion-safe:animate-in motion-safe:slide-in-from-left-4">
-      Double points
-    </span>
-  );
+  return <span className="w-fit rounded-full bg-magenta px-4 py-1.5 font-medium text-white">Double points</span>;
 }

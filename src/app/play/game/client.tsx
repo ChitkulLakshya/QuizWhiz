@@ -39,7 +39,7 @@ export default function GameClient() {
   if (!quiz) {
     return (
       <FullScreenMessage title="This game doesn't exist">
-        <Link href="/join" className="font-bold text-primary underline underline-offset-4">Enter a game code</Link>
+        <Link href="/join" className="font-medium text-primary underline underline-offset-4">Enter a game code</Link>
       </FullScreenMessage>
     );
   }

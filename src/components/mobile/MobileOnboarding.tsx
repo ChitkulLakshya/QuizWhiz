@@ -1,41 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { Camera } from "@capacitor/camera";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
-import { ArrowRight, Bell, Camera as CameraIcon, Check, Smartphone, Zap, Globe } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check } from "lucide-react";
+import { GameButton } from "@/components/game/parts";
 
 interface OnboardingProps {
     onComplete: () => void;
 }
 
 const steps = [
-    {
-        id: "welcome",
-        title: "Welcome to QuizWhiz",
-        description: "The ultimate cyberpunk quiz battleground in your pocket.",
-        icon: <Smartphone className="w-16 h-16 text-[#ccff00]" />,
-        color: "#ccff00",
-    },
-    {
-        id: "realtime",
-        title: "Real-Time Battles",
-        description: "Compete instantly with synced questions and live leaderboards.",
-        icon: <Zap className="w-16 h-16 text-cyan-400" />,
-        color: "#22d3ee",
-    },
-    {
-        id: "permissions",
-        title: "Grant Access",
-        description: "Enable features to get the full Operative experience.",
-        icon: <Globe className="w-16 h-16 text-magenta-500" />, // Using Globe as placeholder for network/conn
-        color: "#d946ef",
-    },
+    { id: "welcome", title: "Welcome to QuizWhiz", description: "Live quizzes with friends, or practice on your own." },
+    { id: "realtime", title: "Everyone answers together", description: "Each player uses their own phone. Scores update after every question." },
+    { id: "permissions", title: "Two optional extras", description: "You can change these later in your phone's settings." },
 ];
 
 export default function MobileOnboarding({ onComplete }: OnboardingProps) {
@@ -88,93 +69,33 @@ export default function MobileOnboarding({ onComplete }: OnboardingProps) {
         }
     };
 
-    return (
-        <div className="fixed inset-0 z-[100] bg-[#050505] text-white flex flex-col items-center justify-between p-8 overflow-hidden">
-            {/* Background Ambience */}
-            <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute top-[-20%] left-[-20%] w-[80%] h-[80%] bg-[#ccff00]/5 rounded-full blur-[100px]" />
-                <div className="absolute bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-purple-500/5 rounded-full blur-[100px]" />
-            </div>
+    const step = steps[currentStep];
+    const extras = [
+        { name: "Notifications", on: permissions.notifications, ask: requestNotifications },
+        { name: "Camera", on: permissions.camera, ask: requestCamera },
+    ];
 
-            {/* Progress Bar */}
-            <div className="w-full flex gap-2 pt-8 z-10">
-                {steps.map((_, idx) => (
-                    <div
-                        key={idx}
-                        className={`h-1 flex-1 rounded-full transition-colors duration-300 ${idx <= currentStep ? "bg-[#ccff00]" : "bg-gray-800"
-                            }`}
-                    />
+    return (
+        <main className="fixed inset-0 z-[100] flex flex-col bg-background px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] font-display text-white">
+            <div className="flex gap-2" aria-label={`Step ${currentStep + 1} of ${steps.length}`} role="img">
+                {steps.map((s, i) => (
+                    <span key={s.id} className={`h-1 flex-1 rounded-full transition-colors ${i <= currentStep ? "bg-primary" : "bg-white/10"}`} />
                 ))}
             </div>
-
-            {/* Content Carousel */}
-            <div className="flex-1 flex flex-col items-center justify-center w-full z-10">
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={currentStep}
-                        initial={{ opacity: 0, x: 50 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -50 }}
-                        transition={{ duration: 0.3 }}
-                        className="flex flex-col items-center text-center space-y-6"
-                    >
-                        <div className="relative">
-                            <div className="absolute inset-0 bg-current blur-2xl opacity-20" style={{ color: steps[currentStep].color }} />
-                            {steps[currentStep].icon}
-                        </div>
-
-                        <h1 className="text-3xl font-black uppercase tracking-tighter">
-                            {steps[currentStep].title}
-                        </h1>
-
-                        <p className="text-gray-400 font-mono text-sm max-w-xs">
-                            {steps[currentStep].description}
-                        </p>
-
-                        {/* Permission Buttons (Only for last step) */}
-                        {steps[currentStep].id === "permissions" && (
-                            <div className="w-full space-y-3 pt-4">
-                                <Button
-                                    variant="outline"
-                                    className={`w-full justify-between border-gray-800 hover:bg-gray-900 ${permissions.notifications ? "border-[#ccff00]/50 text-[#ccff00]" : ""
-                                        }`}
-                                    onClick={requestNotifications}
-                                    disabled={permissions.notifications}
-                                >
-                                    <span className="flex items-center gap-2">
-                                        <Bell className="w-4 h-4" /> Notifications
-                                    </span>
-                                    {permissions.notifications && <Check className="w-4 h-4" />}
-                                </Button>
-
-                                <Button
-                                    variant="outline"
-                                    className={`w-full justify-between border-gray-800 hover:bg-gray-900 ${permissions.camera ? "border-[#ccff00]/50 text-[#ccff00]" : ""
-                                        }`}
-                                    onClick={requestCamera}
-                                    disabled={permissions.camera}
-                                >
-                                    <span className="flex items-center gap-2">
-                                        <CameraIcon className="w-4 h-4" /> Camera Access
-                                    </span>
-                                    {permissions.camera && <Check className="w-4 h-4" />}
-                                </Button>
-                            </div>
-                        )}
-                    </motion.div>
-                </AnimatePresence>
+            <div key={step.id} className="flex flex-1 flex-col justify-end gap-3 pb-10 motion-safe:animate-in motion-safe:fade-in">
+                <h1 className="text-balance text-5xl font-medium leading-none tracking-tight">{step.title}</h1>
+                <p className="text-lg text-white/60">{step.description}</p>
+                {step.id === "permissions" && (
+                    <div className="mt-4 grid gap-3">
+                        {extras.map(({ name, on, ask }) => (
+                            <GameButton key={name} variant="secondary" size="lg" className="justify-between px-6 disabled:opacity-100" onClick={ask} disabled={on}>
+                                {name} {on && <Check aria-label="Allowed" className="h-5 w-5 text-primary" />}
+                            </GameButton>
+                        ))}
+                    </div>
+                )}
             </div>
-
-            {/* Navigation */}
-            <div className="w-full z-10 pb-8">
-                <Button
-                    className="w-full h-14 bg-[#ccff00] hover:bg-[#bbe000] text-black font-bold uppercase tracking-widest text-lg"
-                    onClick={handleNext}
-                >
-                    {currentStep === steps.length - 1 ? "Start Mission" : "Next"}
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-            </div>
-        </div>
+            <GameButton size="lg" arrow onClick={handleNext}>{currentStep === steps.length - 1 ? "Start" : "Next"}</GameButton>
+        </main>
     );
 }

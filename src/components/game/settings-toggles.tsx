@@ -16,8 +16,8 @@ export function SettingsToggles({ value, onChange }: { value: GameSettings; onCh
       {OPTIONS.map(({ key, label, hint }) => (
         <li key={key} className="flex items-center justify-between gap-4">
           <label htmlFor={`${id}-${key}`} className="cursor-pointer">
-            <span className="block font-bold">{label}</span>
-            <span className="text-sm text-white/60">{hint}</span>
+            <span className="block font-medium">{label}</span>
+            <span className="text-white/60">{hint}</span>
           </label>
           <Switch id={`${id}-${key}`} checked={value[key]} onCheckedChange={(on) => onChange({ ...value, [key]: on })} />
         </li>

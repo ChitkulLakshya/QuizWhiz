@@ -32,6 +32,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 0 0% 2%;    /* #050505 */
     --foreground: 0 0% 98%;
     --card: 0 0% 3%;          /* #080808 */
@@ -75,4 +76,19 @@
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* A section fades up as it scrolls into view. Without support, or with reduced
+   motion, it is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .arrive {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes arrive {
+  from { opacity: 0.15; transform: translateY(2rem); }
 }

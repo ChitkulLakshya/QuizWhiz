@@ -2,6 +2,8 @@ import type { Config } from 'tailwindcss';
 
 export default {
   darkMode: ['class'],
+  // On touch screens a hover style would stay on after a tap.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     './src/**/*.{js,ts,jsx,tsx,mdx}',
   ],
@@ -15,12 +17,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Space Grotesk", "sans-serif"],
-        body: ['Alegreya', 'serif'],
-        headline: ['Belleza', 'sans-serif'],
-        code: ['monospace'],
-        archivo: ['Archivo Black', 'sans-serif'],
-        mono: ['Roboto Mono', 'monospace'],
+        sans: ['var(--font-space-grotesk)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-space-grotesk)', 'system-ui', 'sans-serif'],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -100,15 +98,11 @@ export default {
             height: '0',
           },
         },
-        'grid-flow': {
-          '0%': { transform: 'translateY(0)' },
-          '100%': { transform: 'translateY(50px)' },
-        },
+        
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'grid-flow': 'grid-flow 2s linear infinite',
       },
     },
   },

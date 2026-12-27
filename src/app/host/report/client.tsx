@@ -9,7 +9,7 @@ import { rankPlayers } from '@/lib/game/engine';
 import { reportCsv, reportQuestions } from '@/lib/game/report';
 import { useUser } from '@/hooks/use-user';
 import type { Participant, Question, Quiz } from '@/types/quiz';
-import { FullScreenMessage, GameButton, GameLink, Loading, Panel, ResultBars, StandingsList } from '@/components/game/parts';
+import { FullScreenMessage, GameButton, GameLink, Loading, PAGE_TITLE, Panel, ResultBars, StandingsList } from '@/components/game/parts';
 
 interface Data {
   quiz: Quiz;
@@ -41,7 +41,7 @@ export default function ReportClient() {
     return (
       <FullScreenMessage title="This report couldn't be opened">
         <p className="max-w-md text-white/70">Only the host can see it, on the account they hosted with.</p>
-        <Link href="/admin" className="font-bold text-primary underline underline-offset-4">Go to your quizzes</Link>
+        <Link href="/admin" className="font-medium text-primary underline underline-offset-4">Go to your quizzes</Link>
       </FullScreenMessage>
     );
   }
@@ -67,11 +67,11 @@ export default function ReportClient() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pb-12 text-white md:px-8">
+    <main className="mx-auto w-full max-w-[90rem] px-5 pb-12 pt-4 text-white lg:px-8 lg:pt-16">
       <div className="flex flex-wrap items-end justify-between gap-5">
-        <h1 className="max-w-3xl break-words font-archivo text-4xl md:text-5xl">{quiz.title}</h1>
+        <h1 className={`${PAGE_TITLE} max-w-3xl break-words`}>{quiz.title}</h1>
         <div className="flex gap-3">
-          <GameButton variant="dark" onClick={download} disabled={players.length === 0}><Download aria-hidden className="h-4 w-4" /> Download CSV</GameButton>
+          <GameButton variant="secondary" onClick={download} disabled={players.length === 0}><Download aria-hidden className="h-4 w-4" /> Download CSV</GameButton>
           <GameLink href={`/play/game?quizId=${quiz.id}`}>Open game</GameLink>
         </div>
       </div>
@@ -80,19 +80,19 @@ export default function ReportClient() {
         <p className="mt-10 text-lg text-white/60">Nobody has played this quiz yet. Results appear here after a game.</p>
       ) : (
         <>
-          <p className="mt-4 max-w-prose text-lg text-white/70">
+          <p className="mt-4 max-w-prose text-lg text-white/60">
             {players.length} {players.length === 1 ? 'player' : 'players'} answered <strong className="text-primary">{Math.round(average * 100)}%</strong> correctly on average.
             {report.length > 1 && report[hardest].accuracy < 1 && <> The hardest was question {hardest + 1}.</>}
           </p>
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <Panel title="Final scores"><StandingsList rows={rows} /></Panel>
-            <ol className="space-y-6">
+          <div className="mt-10 grid items-start gap-10 lg:mt-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-24">
+            <Panel title="Final scores" className="lg:sticky lg:top-24"><StandingsList rows={rows} /></Panel>
+            <ol className="space-y-10">
               {questions.map((q, i) => (
                 <li key={q.id}>
                   <Panel>
                     <div className="mb-5 flex items-start justify-between gap-4">
-                      <h2 className="text-lg font-bold">{i + 1}. {q.questionText}</h2>
-                      <span className="shrink-0 text-right"><span className="block font-archivo text-2xl text-primary">{Math.round(report[i].accuracy * 100)}%</span><span className="text-sm text-white/60">correct</span></span>
+                      <h2 className="text-lg font-medium">{i + 1}. {q.questionText}</h2>
+                      <span className="shrink-0 text-right"><span className="block font-medium tracking-tight text-2xl text-primary">{Math.round(report[i].accuracy * 100)}%</span><span className="text-sm text-white/60">correct</span></span>
                     </div>
                     <ResultBars options={q.options} counts={report[i].counts} correct={q.correctOptionIndex} />
                     {report[i].answered < players.length && <p className="mt-3 text-white/60">{players.length - report[i].answered} did not answer</p>}

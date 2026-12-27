@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Atom, BookOpen, Building2, Calculator, Car, Clapperboard, Cpu, Dices, Dribbble, Flag, Gamepad2, Globe, Goal, Landmark,
-  Laugh, Lightbulb, Medal, Moon, Music, Palette, PawPrint, Scale, Shield, Sparkles, Star, Swords, Target, Trophy, Tv,
-  UtensilsCrossed, type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { fetchFromLibrary, getTopics, topicSize } from '@/lib/library';
 import type { Level, LibraryTopic } from '@/lib/game/pick';
 import { generateQuestions } from '@/lib/ai-client';
@@ -14,7 +10,7 @@ import { createQuiz } from '@/lib/firebase-service';
 import { DEFAULT_SETTINGS } from '@/lib/game/scoring';
 import type { NewQuestion } from '@/types/quiz';
 import { cn } from '@/lib/utils';
-import { GameButton } from '@/components/game/parts';
+import { ErrorNote, FIELD, GameButton, PAGE_TITLE, Segmented } from '@/components/game/parts';
 import { SoloGame } from '@/components/game/solo-game';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
@@ -24,14 +20,6 @@ interface Topic {
   library?: LibraryTopic;
 }
 
-const ICONS: Record<string, LucideIcon> = {
-  marvel: Shield, dc: Moon, movies: Clapperboard, tv: Tv, anime: Star, cartoons: Laugh, games: Gamepad2, music: Music, books: BookOpen,
-  football: Goal, cricket: Target, basketball: Dribbble, tennis: Trophy, f1: Flag, olympics: Medal, sports: Trophy,
-  general: Lightbulb, geography: Globe, history: Landmark, science: Atom, animals: PawPrint, mythology: Swords, art: Palette,
-  food: UtensilsCrossed, politics: Scale, maths: Calculator, computers: Cpu, technology: Building2, vehicles: Car, boardgames: Dices,
-};
-
-const TINTS = ['group-hover:bg-primary group-hover:text-black', 'group-hover:bg-magenta group-hover:text-white', 'group-hover:bg-white group-hover:text-black'];
 const LEVELS: { value: Level; label: string }[] = [
   { value: 'mixed', label: 'Mixed' },
   { value: 'easy', label: 'Easy' },
@@ -50,6 +38,7 @@ export default function PlayPage() {
   const [error, setError] = useState('');
   const [topics, setTopics] = useState<LibraryTopic[] | null>(null);
   const [topicsError, setTopicsError] = useState('');
+  const [group, setGroup] = useState('All');
   const [solo, setSolo] = useState<{ topic: Topic; questions: NewQuestion[]; round: number } | null>(null);
 
   const loadTopics = () => {
@@ -57,6 +46,15 @@ export default function PlayPage() {
     getTopics().then(setTopics, (err: Error) => setTopicsError(err.message));
   };
   useEffect(loadTopics, []);
+
+  // The home page links straight to a topic: /play?topic=marvel
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('topic');
+    const library = topics?.find((t) => t.id === id);
+    if (!library) return;
+    setTopic({ name: library.name, library });
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [topics]);
 
   const load = (t: Topic) =>
     t.library
@@ -112,88 +110,96 @@ export default function PlayPage() {
     );
   }
 
+  const groups = [...new Set(topics?.map((t) => t.group))];
+  const shownGroups = group === 'All' ? groups : [group];
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pb-12 text-white md:px-8">
-      <h1 className="font-archivo text-4xl md:text-6xl">Pick a topic</h1>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          openTyped();
-        }}
-        className="mt-8 rounded-3xl bg-[#0e0e0e] p-5 ring-1 ring-inset ring-primary/40 md:p-7"
-      >
-        <label htmlFor="custom-topic" className="flex items-center gap-2 text-lg font-bold">
-          <Sparkles aria-hidden className="h-5 w-5 text-primary" /> Quiz me on anything
-        </label>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+    <main className="mx-auto w-full max-w-[90rem] px-5 pb-12 pt-4 text-white lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24 lg:px-8 lg:pt-16">
+      <div className="lg:sticky lg:top-32 lg:self-start">
+        <h1 className={PAGE_TITLE}>Pick a topic</h1>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            openTyped();
+          }}
+          className="relative mt-6 lg:mt-10"
+        >
+          <label htmlFor="custom-topic" className="mb-2 block text-white/60">Quiz me on anything</label>
           <input
             id="custom-topic"
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             maxLength={120}
-            placeholder="Volcanoes, 90s cartoons, Python basics"
-            className="h-14 w-full min-w-0 rounded-xl sm:flex-1 bg-white px-5 text-lg text-black outline-none placeholder:text-black/50 focus-visible:ring-4 focus-visible:ring-primary"
+            placeholder="Volcanoes, 90s cartoons"
+            className={cn(FIELD, 'h-16 pr-20 text-lg')}
           />
-          <GameButton type="submit" size="lg" className="shrink-0" disabled={!custom.trim()}>Write my quiz</GameButton>
-        </div>
-      </form>
+          <button type="submit" aria-label="Write my quiz" title="Write my quiz" disabled={!custom.trim()} className="absolute bottom-2 right-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-black transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-transparent disabled:text-white/40">
+            <ArrowRight aria-hidden className="h-5 w-5" />
+          </button>
+        </form>
+        {groups.length > 0 && (
+          <div role="group" aria-label="Show topics from" className="scrollbar-hide -mx-5 mt-6 flex gap-6 overflow-x-auto px-5 lg:mx-0 lg:mt-12 lg:flex-col lg:gap-1 lg:px-0">
+            {['All', ...groups].map((g) => (
+              <button key={g} type="button" aria-pressed={g === group} onClick={() => setGroup(g)} className={cn('min-h-11 shrink-0 rounded-lg text-left text-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary', g === group ? 'text-primary' : 'text-white/60 hover:text-white')}>
+                {g}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
-      {topicsError && (
-        <div role="alert" className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-magenta p-5">
-          <p className="font-bold">{topicsError}</p>
-          <GameButton variant="secondary" onClick={loadTopics}>Try again</GameButton>
-        </div>
-      )}
-      {!topics && !topicsError && (
-        <div aria-label="Loading topics" className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
-          {Array.from({ length: 12 }, (_, i) => <div key={i} className="min-h-32 animate-pulse rounded-3xl bg-[#0e0e0e] md:min-h-36" />)}
-        </div>
-      )}
-      {[...new Set(topics?.map((t) => t.group))].map((group) => (
-        <section key={group} aria-labelledby={`group-${group}`} className="mt-10">
-          <h2 id={`group-${group}`} className="font-archivo text-2xl md:text-3xl">{group}</h2>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
-            {topics!.filter((t) => t.group === group).map((t, i) => {
-              const Icon = ICONS[t.id] ?? Sparkles;
-              return (
+      <div className="mt-4 lg:mt-0">
+        {topicsError && (
+          <div className="space-y-4 border-t border-white/10 pt-6">
+            <p role="alert" className="text-xl font-medium">{topicsError}</p>
+            <GameButton onClick={loadTopics}>Try again</GameButton>
+          </div>
+        )}
+        {!topics && !topicsError && (
+          <div role="status" aria-label="Loading topics" className="divide-y divide-white/10">
+            {Array.from({ length: 9 }, (_, i) => <div key={i} className="flex h-16 items-center lg:h-20"><span className="h-5 w-40 rounded-full bg-white/10 motion-safe:animate-pulse" /></div>)}
+          </div>
+        )}
+        {shownGroups.map((g) => (
+          <section key={g} aria-label={g} className="mb-10 motion-safe:animate-in motion-safe:fade-in lg:mb-16">
+            {group === 'All' && <h2 className="pb-2 pt-4 text-white/60 lg:pt-0">{g}</h2>}
+            <ul className="divide-y divide-white/10">
+              {topics?.filter((t) => t.group === g).map((t) => (
                 <li key={t.id}>
                   <button
                     onClick={() => { setError(''); setTopic({ name: t.name, library: t }); }}
-                    className="group flex h-full min-h-32 w-full flex-col justify-between gap-5 rounded-3xl bg-[#0e0e0e] p-4 text-left ring-1 ring-inset ring-white/10 transition hover:ring-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary md:min-h-36 md:p-5"
+                    className="group flex min-h-16 w-full items-center justify-between gap-4 text-left transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary lg:min-h-20"
                   >
-                    <span className={cn('flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 transition-colors', TINTS[i % 3])}>
-                      <Icon aria-hidden className="h-6 w-6" />
-                    </span>
-                    <span>
-                      <span className="block text-lg font-bold leading-tight">{t.name}</span>
-                      <span className="mt-1 block text-sm text-white/60">{topicSize(t).toLocaleString('en')} questions</span>
-                    </span>
+                    <span className="text-xl font-medium tracking-tight transition-transform duration-300 lg:text-3xl lg:group-hover:translate-x-3">{t.name}</span>
+                    <span className="shrink-0 tabular-nums text-white/60"><span className="sr-only">, </span>{topicSize(t).toLocaleString('en')}<span className="sr-only"> questions</span></span>
                   </button>
                 </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-      {topics && (
-        <p className="mt-12 max-w-2xl text-sm text-white/60">
-          Questions are built from <a className="underline hover:text-white" href="https://www.wikidata.org">Wikidata</a> (CC0) and{' '}
-          <a className="underline hover:text-white" href="https://opentdb.com">Open Trivia DB</a> (
-          <a className="underline hover:text-white" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). QuizWhiz is not
-          affiliated with or endorsed by the owners of the films, series, games, teams or brands mentioned.
-        </p>
-      )}
+              ))}
+            </ul>
+          </section>
+        ))}
+        {topics && (
+          <p className="max-w-xl text-sm text-white/60">
+            Questions are built from <a className="underline hover:text-white" href="https://www.wikidata.org">Wikidata</a> (CC0) and{' '}
+            <a className="underline hover:text-white" href="https://opentdb.com">Open Trivia DB</a> (
+            <a className="underline hover:text-white" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). QuizWhiz is not
+            affiliated with or endorsed by the owners of the films, series, games, teams or brands mentioned.
+          </p>
+        )}
+      </div>
 
       <Dialog open={!!topic} onOpenChange={(open) => !open && !busy && setTopic(null)}>
-        <DialogContent className="max-w-md rounded-3xl border-white/10 bg-[#0e0e0e] font-display p-6 text-white">
-          <DialogTitle className="break-words pr-6 font-archivo text-2xl font-normal leading-tight">{topic?.name}</DialogTitle>
-          <DialogDescription className="text-white/60">
-            {topic?.library ? `${topicSize(topic.library).toLocaleString('en')} questions to draw from.` : 'Questions are written by AI, so check anything that surprises you.'}
-          </DialogDescription>
-          <Choice label="Difficulty" options={LEVELS} value={level} onChange={setLevel} />
-          <Choice label="Questions" options={COUNTS} value={count} onChange={setCount} />
-          {error && <p role="alert" className="rounded-xl bg-magenta px-4 py-3 font-bold">{error}</p>}
-          <div className="grid gap-4 pt-2">
+        <DialogContent className="md:max-w-md">
+          <div>
+            <DialogTitle className="break-words pr-8 text-3xl font-medium leading-tight tracking-tight">{topic?.name}</DialogTitle>
+            <DialogDescription className="mt-1 text-base text-white/60">
+              {topic?.library ? `${topicSize(topic.library).toLocaleString('en')} questions to draw from.` : 'Questions are written by AI, so check anything that surprises you.'}
+            </DialogDescription>
+          </div>
+          <Segmented label="Difficulty" options={LEVELS} value={level} onChange={setLevel} />
+          <Segmented label="Questions" options={COUNTS} value={count} onChange={setCount} />
+          {error && <ErrorNote>{error}</ErrorNote>}
+          <div className="grid gap-3 pt-2">
             <GameButton size="lg" disabled={!!busy} onClick={() => start(topic!, 'solo')}>
               {busy === 'solo' ? 'Getting questions...' : 'Practise alone'}
             </GameButton>
@@ -204,26 +210,5 @@ export default function PlayPage() {
         </DialogContent>
       </Dialog>
     </main>
-  );
-}
-
-function Choice<T extends string | number>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <fieldset>
-      <legend className="mb-2 font-bold">{label}</legend>
-      <div className={cn('grid gap-2', options.length === 4 ? 'grid-cols-4' : 'grid-cols-3')}>
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            aria-pressed={o.value === value}
-            onClick={() => onChange(o.value)}
-            className={cn('min-h-12 rounded-xl font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary', o.value === value ? 'bg-primary text-black' : 'bg-white/10 hover:bg-white/20')}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </fieldset>
   );
 }

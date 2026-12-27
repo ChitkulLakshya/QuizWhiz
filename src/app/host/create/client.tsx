@@ -30,7 +30,7 @@ function Existing({ quizId, uid }: { quizId: string; uid: string }) {
   if (start === null) {
     return (
       <FullScreenMessage title="This quiz couldn't be opened">
-        <Link href="/admin" className="font-bold text-primary underline underline-offset-4">Back to your quizzes</Link>
+        <Link href="/admin" className="font-medium text-primary underline underline-offset-4">Back to your quizzes</Link>
       </FullScreenMessage>
     );
   }
