@@ -311,7 +311,9 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
               {quiz.standings?.length ? `${quiz.standings[0].name} wins` : 'Game over'}
             </h1>
             <Podium standings={quiz.standings ?? []} />
-            <div className="w-full max-w-2xl"><StandingsList rows={(quiz.standings ?? []).slice(3)} highlight={me?.id} /></div>
+            {quiz.standings && quiz.standings.length > 3 && (
+              <div className="w-full max-w-2xl"><StandingsList rows={quiz.standings.slice(3)} highlight={me?.id} /></div>
+            )}
             <div className="flex flex-wrap justify-center gap-4 pb-8">
               <GameButton size="lg" disabled={busy} onClick={() => run(() => restartGame(quiz.id, total))}>Play again</GameButton>
               <GameLink href={`/host/report?quizId=${quiz.id}`} size="lg" variant="secondary">See the report</GameLink>

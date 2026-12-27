@@ -219,7 +219,9 @@ function Playing({ quiz, me }: { quiz: Quiz; me: Participant }) {
               </p>
             </div>
             <Podium standings={quiz.standings ?? []} />
-            <div className="w-full max-w-2xl"><StandingsList rows={(quiz.standings ?? []).slice(3)} highlight={me.id} /></div>
+            {quiz.standings && quiz.standings.length > 3 && (
+              <div className="w-full max-w-2xl"><StandingsList rows={quiz.standings.slice(3)} highlight={me.id} /></div>
+            )}
             <GameLink href="/play" size="lg" className="mb-8">Play another quiz</GameLink>
           </div>
         )}
