@@ -33,4 +33,15 @@ export const TOPICS = [
   { id: 'technology', name: 'Tech companies', group: 'Knowledge' },
   { id: 'vehicles', name: 'Cars and vehicles', group: 'Knowledge', opentdb: [28] },
   { id: 'boardgames', name: 'Board games', group: 'Knowledge', opentdb: [16] },
+
+  // Written by hand. See ROLES in developer.mjs.
+  { id: 'frontend', name: 'Front end', group: 'Developer' },
+  { id: 'backend', name: 'Back end', group: 'Developer' },
+  { id: 'fullstack', name: 'Full stack', group: 'Developer' },
+  { id: 'data-analyst', name: 'Data analyst', group: 'Developer' },
+  { id: 'data-engineer', name: 'Data engineer', group: 'Developer' },
+  { id: 'ai-analyst', name: 'AI analyst', group: 'Developer' },
+  { id: 'ai-engineer', name: 'AI engineer', group: 'Developer' },
+  { id: 'security', name: 'Cyber security', group: 'Developer' },
+  { id: 'devops', name: 'DevOps and cloud', group: 'Developer' },
 ];

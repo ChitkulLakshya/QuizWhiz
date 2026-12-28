@@ -1,0 +1,219 @@
+# easy
+What is a training set?
+= Data a model learns from
+- Data kept aside for the final check
+- The code of a model
+- A list of a model's mistakes
+> The check must use data the model has never seen.
+
+What is overfitting?
+= Doing well on training data but badly on new data
+- Doing badly on all data
+- Training for too short a time
+- Doing well on new data but badly on the training data
+> The model has learned the noise and not only the pattern.
+
+Predicting tomorrow's temperature in degrees is which kind of task?
+= Regression
+- Classification
+- Clustering
+- Translation
+> The output is a number on a scale. Choosing between "rain" and "dry" would be classification.
+
+What is a token for a language model?
+= A piece of text, often part of a word
+- A password for the model
+- Always one whole word
+- A single letter, space or punctuation mark
+> Limits and prices are usually counted in tokens.
+
+What is a hallucination in a language model?
+= A confident answer that isn't true
+- A refusal to answer
+- A very slow answer
+- An answer in another language
+> Fluent wording says nothing about whether it is correct.
+
+What does the prompt do?
+= Gives the model its instructions and context
+- Retrains the model
+- Changes the model's weights for this one answer
+- Checks the answer for errors
+> The model's weights stay the same.
+
+What does clustering do?
+= Groups similar items without labels
+- Predicts a price
+- Sorts items by date
+- Labels items using known examples
+> It is a form of unsupervised learning.
+
+What is an embedding?
+= A list of numbers that captures meaning
+- A compressed image file
+- A secret key for a model
+- A summary of a text written by a model
+> Texts with similar meaning get numbers that lie close together.
+
+What does a higher temperature setting do to generated text?
+= Makes it more varied
+- Makes it more accurate
+- Makes it longer
+- Makes it faster
+> Use a low value for extracting facts and a higher one for ideas.
+
+# medium
+99% of payments are honest. A model calls every payment honest. What is its accuracy?
+= 99%, and it is useless
+- 1%, and it is useless
+- 50%, like a coin toss
+- 100%, a perfect model
+> With rare cases, look at precision and recall.
+
+What does precision measure?
+= Of those flagged, how many were right
+- Of all real cases, how many were found
+- How fast the model answers
+- How close two runs are
+> The second option describes recall.
+
+A model screens for a serious illness, and a second test follows. Which measure matters most?
+= Recall
+- Precision
+- Speed
+- Model size
+> Missing a sick person is worse than an extra check.
+
+What does retrieval-augmented generation do?
+= Finds relevant text and gives it to the model
+- Trains a new model for each question
+- Lets the model search its own weights
+- Asks the same question several times
+> Answers can then use your own documents and name their sources.
+
+Why split documents into chunks for retrieval?
+= To find and pass on only the relevant part
+- To make them unreadable to others
+- To translate them faster
+- To make sure that every document is read in full
+> Chunks that are too small lose their context. Chunks that are too large bring in noise.
+
+What does cosine similarity compare?
+= The direction of two vectors
+- The length of two vectors
+- The number of words in two texts
+- The age of two documents
+> It is 1 for the same direction and 0 for vectors at a right angle.
+
+What is data leakage in machine learning?
+= Training data contains information you won't have in use
+- Private data is published by mistake
+- The same model is trained twice on exactly the same data
+- The data file is too large to load
+> A sign is a test score that looks too good to be true.
+
+Why keep a separate validation set as well as a test set?
+= Choices tuned on a set make its score too optimistic
+- The test set is always too small
+- Models can read only half the data
+- The test set may only be used by the people who collected it
+> Use validation for choices, and touch the test set once at the end.
+
+What does fine-tuning do?
+= Continues training a model on your examples
+- Adds your documents to each prompt automatically
+- Lowers the cost of each token
+- Adds a search engine
+> It is good for style and format. For facts that change, retrieval usually fits better.
+
+How should you judge a prompt change?
+= Run the same set of test cases before and after
+- Try one example and compare
+- Ask the model if it is better
+- Run the new prompt on one hard case several times
+> A change that helps one case can quietly break another.
+
+What is prompt injection?
+= Text in the input that tries to override your instructions
+- Adding examples to a prompt
+- Sending a prompt twice
+- Hidden instructions that the developer puts before the user's text
+> Treat web pages, emails and documents as untrusted, and limit what the model may do.
+
+What does the F1 score combine?
+= Precision and recall
+- Speed and cost
+- Training and test accuracy
+- Bias and variance
+> It is their harmonic mean, so one low value pulls it down.
+
+# hard
+What does the attention mechanism let a model do?
+= Weigh how relevant each other token is
+- Remember earlier conversations for ever
+- Skip the training phase
+- Read text strictly one letter at a time
+> The weights are worked out anew for each input.
+
+Training loss falls but validation loss starts rising. What should you do?
+= Stop early or regularise
+- Train for much longer
+- Remove the validation set
+- Raise the learning rate a lot
+> The model has begun to memorise the training data.
+
+What does LoRA change when fine-tuning a large model?
+= Small added matrices, while the original weights stay fixed
+- Every weight in the model
+- The last layer, which is removed and trained again from zero
+- Only the prompt
+> It needs far less memory, and the additions can be swapped.
+
+What does quantising a model do?
+= Stores its weights with fewer bits
+- Adds more layers
+- Splits it over several users
+- Removes its training data
+> It gets smaller and often faster, for a small loss in quality.
+
+Loss turns into NaN soon after training starts. What is a likely cause?
+= The learning rate is too high
+- The data set is too large
+- There are too few epochs
+- The test set is too small
+> The steps overshoot and values explode. Lowering the rate or clipping gradients helps.
+
+A model judges answers from two other models. What should you control for?
+= Order and length: judges favour some positions and longer text
+- The colour of the text
+- Price and speed: judges are told which model was the cheaper one
+- The number of judges must be even
+> Swap the order and compare the judge with human ratings.
+
+A retrieval system gives wrong answers. What should you check first?
+= Whether the right passage was retrieved at all
+- Whether the model has enough layers
+- Whether the model was fine-tuned on the same documents
+- Whether the temperature is above 1
+> If the passage is missing, no prompt can fix the answer. Measure retrieval by itself.
+
+What does a well-calibrated classifier mean by 70%?
+= About 70% of such predictions are right
+- It is right in every case above 70%
+- 70% of the data was used
+- The model is 70% trained
+> Accurate models can still be badly calibrated.
+
+Click data trains the ranking that decides what people click. What is the risk?
+= A feedback loop that reinforces its own choices
+- People stop clicking once the ranking is good
+- The model becomes slower each day
+- The items change their names
+> Show some random items so that the model sees fair evidence.
+
+Why use an approximate nearest neighbour index such as HNSW?
+= It searches millions of vectors fast, missing a few
+- It always finds the exact best match
+- It makes the vectors shorter
+- It stores the vectors in order, so no index has to be rebuilt
+> Exact search has to compare against every vector.

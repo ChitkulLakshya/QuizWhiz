@@ -17,7 +17,7 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: 'QuizWhiz: live quizzes on every phone',
-  description: 'Host a live quiz on one screen while everyone answers on their own phone. Pick from 30 topics or write your own.',
+  description: 'Host a live quiz on one screen while everyone answers on their own phone. Pick from 39 topics or write your own.',
   manifest: '/site.webmanifest',
   icons: {
     icon: [

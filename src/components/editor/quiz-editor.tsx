@@ -230,8 +230,8 @@ function QuestionCard({ question: q, number, problem, onChange, onUp, onDown, on
         aria-label="Question text"
         placeholder="Type your question"
         value={q.questionText}
-        maxLength={300}
-        rows={2}
+        maxLength={600}
+        rows={Math.min(12, Math.max(2, q.questionText.split('\n').length))}
         onChange={(e) => onChange((x) => ({ ...x, questionText: e.target.value }))}
         className={cn(FIELD, 'py-3 text-lg font-medium')}
       />

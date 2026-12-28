@@ -182,7 +182,7 @@ export default function PlayPage() {
           <p className="max-w-xl text-sm text-white/60">
             Questions are built from <a className="underline hover:text-white" href="https://www.wikidata.org">Wikidata</a> (CC0) and{' '}
             <a className="underline hover:text-white" href="https://opentdb.com">Open Trivia DB</a> (
-            <a className="underline hover:text-white" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). QuizWhiz is not
+            <a className="underline hover:text-white" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Developer questions are our own. QuizWhiz is not
             affiliated with or endorsed by the owners of the films, series, games, teams or brands mentioned.
           </p>
         )}

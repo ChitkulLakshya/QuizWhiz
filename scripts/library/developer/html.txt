@@ -1,0 +1,198 @@
+# easy
+Which element is the right one for the main navigation links of a site?
+= `<nav>`
+- `<menu>`
+- `<header>`
+- `<section>`
+> `<nav>` marks a block of navigation links, and screen readers can jump straight to it.
+
+What does the `alt` attribute on an image provide?
+= Text that stands in for the image
+- A tooltip shown on hover
+- A second image for old browsers
+- The caption under the image
+> Screen readers read `alt`, and browsers show it if the image fails to load.
+
+Which attribute connects a `<label>` to an input?
+= `for`, matching the input's `id`
+- `name`, matching the input's `name`
+- `for`, matching the input's `class`
+- `value`, matching the input's `value`
+> Clicking the label then focuses the input, and screen readers announce the two together.
+
+A picture is purely decorative. What should its `alt` be?
+= An empty string: `alt=""`
+- The file name
+- The word "decoration"
+- No `alt` attribute at all
+> An empty `alt` tells screen readers to skip the image. With no `alt`, some read the file name aloud.
+
+Which heading structure is correct for a page?
+= `h1`, then `h2` for sections, `h3` inside them
+- Any order that gives the right text size
+- `h1` for every section on the page
+- `h3` first when the title should be small
+> Headings form an outline. Size is a job for CSS.
+
+What does the `required` attribute do on an input?
+= Blocks form submission while it is empty
+- Marks the field with a red star
+- Stops the server from accepting empty values
+- Saves the value between visits
+> It is a browser check only. The server must still validate.
+
+Which element should start an action such as opening a menu on the same page?
+= `<button>`
+- `<a>` with no `href`
+- `<div>` with a click handler
+- `<span>` with a click handler
+> A button can be focused and pressed with the keyboard without extra work.
+
+What does `<!DOCTYPE html>` do?
+= Makes the browser use standards mode
+- Loads the HTML5 script library
+- Sets the language of the page
+- Declares the character encoding
+> Without it, browsers fall back to quirks mode, which imitates layout bugs of the 1990s.
+
+Which tag tells phones to use the device width instead of a zoomed-out desktop page?
+= `<meta name="viewport">`
+- `<meta name="screen">`
+- `<link rel="mobile">`
+- `<meta charset="mobile">`
+> The usual content is `width=device-width, initial-scale=1`.
+
+Where does pressing Tab move the focus by default?
+= To the next focusable element in document order
+- To the next element of the same type
+- To the nearest element on screen
+- To the next element with a click handler attached
+> This is why the order in the HTML should match the order people see.
+
+# medium
+What does `defer` do on a script tag?
+= Downloads in parallel and runs after parsing
+- Downloads and runs after the page has loaded
+- Runs as soon as the download finishes
+- Waits for the user to interact first
+> Deferred scripts also keep their order. `async` scripts run whenever they arrive.
+
+What is the first rule of ARIA?
+= Prefer a native HTML element if one exists
+- Add a role to every element
+- Label every `div` with `aria-label`
+- Use `aria-hidden` on all images
+> Native elements bring focus, keyboard and semantics for free.
+
+Which attribute lets a browser choose between image files of different widths?
+= `srcset`
+- `alt`
+- `loading`
+- `usemap`
+> With `sizes`, the browser picks the smallest file that still looks sharp.
+
+What does `loading="lazy"` on an image do?
+= Delays loading until it is near the viewport
+- Loads a blurred version first
+- Loads the image after all scripts
+- Lowers the image quality on slow networks
+> Avoid it on the main image at the top of the page, because it delays what people see first.
+
+Why set `width` and `height` on images even in a responsive layout?
+= The browser can reserve space and avoid layout shift
+- Images without them are not downloaded
+- Search engines ignore images without them
+- They stop the image from scaling on phones
+> The browser works out the aspect ratio before the file arrives.
+
+What does `rel="noopener"` prevent on a link that opens a new tab?
+= The new page controlling the page that opened it
+- The new page reading the cookies of your site
+- The browser from sending a referrer
+- Search engines from following the link
+> Modern browsers apply it by default for `target="_blank"`, but writing it covers older ones.
+
+When is `aria-live="polite"` useful?
+= When text changes and screen readers should announce it
+- When an element must be read before everything else on the page
+- When an element must receive focus first
+- When a form has several required fields
+> Polite means the announcement waits until the reader finishes what it is saying.
+
+An icon-only button shows a bin symbol. What makes it accessible?
+= An `aria-label` such as "Delete"
+- A `title` on the icon's parent
+- A larger icon
+- A `data-label` attribute
+> Without a name, a screen reader just says "button".
+
+What does `tabindex="-1"` do?
+= Focusable by script, skipped by the Tab key
+- Removes the element from the page
+- Puts the element last in the Tab order
+- Disables clicks on the element
+> It is common on headings or dialogs that receive focus from code.
+
+Which input type gives phones a keyboard with the @ key and checks the format?
+= `email`
+- `text`
+- `search`
+- `password`
+> The browser's check is basic, so send a confirmation message to be sure.
+
+# hard
+What is the minimum contrast ratio for normal-size text at WCAG level AA?
+= 4.5:1
+- 3:1
+- 7:1
+- 2.5:1
+> Large text needs 3:1. Level AAA asks for 7:1 on normal text.
+
+Which Core Web Vital measures how much the page jumps around while loading?
+= Cumulative Layout Shift
+- Largest Contentful Paint
+- Interaction to Next Paint
+- First Contentful Paint
+> Images without dimensions and late banners are the usual causes.
+
+Which Core Web Vital replaced First Input Delay in 2024?
+= Interaction to Next Paint
+- Time to First Byte
+- Total Blocking Time
+- Speed Index
+> INP looks at the slow interactions over the whole visit, not only the first one.
+
+What is hydration in a server-rendered app?
+= Attaching JavaScript behaviour to HTML already sent
+- Fetching fresh data after a page change
+- Compressing HTML before sending it
+- Rendering the page on the server a second time
+> Until it finishes, the page can look ready but not react to clicks.
+
+What does `<link rel="preload">` tell the browser?
+= Fetch this file early, it is needed on this page
+- Fetch this file later, for the next page
+- Open a connection but fetch nothing
+- Fetch and run this script immediately
+> `prefetch` is the one for a likely next page, and `preconnect` only opens a connection.
+
+Focus is inside an open modal dialog. What should the Tab key do at the last control?
+= Move to the first control in the dialog
+- Move to the page behind the dialog
+- Close the dialog
+- Do nothing
+> Keyboard users must not wander into content they can't see. `<dialog>` with `showModal()` helps with this.
+
+Why is `<div onclick>` a poor replacement for a button?
+= It has no focus, key support or role
+- It can't be styled as a button
+- Click handlers don't fire on a `div`
+- It is slower to render
+> You would have to add `tabindex`, `role`, Enter and Space handling yourself.
+
+What does the `inert` attribute do to a part of the page?
+= Makes it unfocusable, unclickable and hidden from assistive tech
+- Hides it visually but keeps it focusable
+- Stops its animations and videos
+- Greys it out, while screen readers can still reach it
+> It suits everything behind an open dialog.

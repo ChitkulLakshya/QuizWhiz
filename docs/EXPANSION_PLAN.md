@@ -69,7 +69,7 @@ A trial built six Marvel "who directed it" questions, all with the right directo
 - Some titles come back without an English name and need a second lookup.
 - Comic characters seemed thin at first. They are filed under "Earth-616" in Wikidata; looking there gave 351 well-known ones.
 
-**Result:** 39,913 questions in 30 topics. See [LIBRARY.md](LIBRARY.md) for counts, checks and known limits.
+**Result:** 39,989 questions in 39 topics, developer roles included. See [LIBRARY.md](LIBRARY.md) for counts, checks and known limits.
 
 ### Topics at launch
 
@@ -154,11 +154,11 @@ Pasted notes, PDF, Word, Markdown and article links. Text quizzes without AI use
 |---|---|---|---|
 | **A. No AI** (facts and code analysis) | Free | Library, tech stack quizzes, documentation | Plainer wording |
 | **B. Small model in the visitor's browser** | Free | Rewording, notes and transcripts | Large first download; needs a recent browser and a decent device |
-| **C. Small model on Render** | About $85 a month | Works on every device | Minutes per quiz, one person at a time |
+| **C. Small model on Render** (ruled out: costs money) | About $85 a month | Works on every device | Minutes per quiz, one person at a time |
 
 The free Render server has 512 MB of memory and a tenth of a processor, too small for a useful model.
 
-**Recommendation:** build A first, then add B as an opt-in button. Skip C unless B proves popular with people whose devices can't run it.
+**Recommendation:** build A first, then add B as an opt-in button. C is ruled out, because the project uses free services only.
 
 ### What the test showed
 
@@ -221,7 +221,7 @@ Each step ends with something live and tested.
 |---|---|---|
 | 0. Proof | Test the small model and a sample of generated questions | **Done**: results in sections 3 and 6 |
 | 1. Library | Packs, builder, checks, topic and level picker | **Done**: 1 clear error in each of two samples (100 and 110 questions), both fixed; quizzes load without Open Trivia DB |
-| 2. Developer practice | Roles, levels, code questions, explanations | Three roles complete, every code answer run and matched |
+| 2. Developer practice | Roles, levels, code questions, explanations | **Done**: nine roles, 433 questions, every runnable snippet matches its answer |
 | 3. Landing page | The new page above | Smooth on a mid-range phone; works with motion off |
 | 4. Repository quiz and docs | Engine on Render, public links | Correct on QuizWhiz and four other projects |
 | 5. Learning | Progress, review schedule, daily challenge | Missed questions return on the right day |
@@ -232,7 +232,8 @@ The library comes before the landing page so the page shows real things.
 
 ## 9. What is needed from the owner
 
-- **Render:** an account; the free service is enough until option C.
+- **Nothing paid.** This is a personal project. Every step must run on the free Render service, free Vercel hosting and the free Firebase plan. Anything that can be worked out beforehand is shipped as files, so it needs no server.
+- **Render:** the free service.
 - **GitHub App:** free, needed for step 7 and to lift GitHub's limit of 60 anonymous requests an hour. It has a private key, but it is not an AI key.
 - **Database rules:** one more publish, for progress records (step 5). The library doesn't need it.
 - **Decision:** will QuizWhiz ever charge money or show ads? It affects which sources are safe.

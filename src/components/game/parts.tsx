@@ -2,6 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type ReactN
 import Link from 'next/link';
 import { ArrowRight, Check, Circle, Diamond, Square, Triangle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Inline } from './question-text';
 import type { Standing } from '@/types/quiz';
 
 export const AVATARS = ['🦊', '🐼', '🐸', '🦉', '🐙', '🦄', '🐯', '🐧', '🦖', '🐝', '🐳', '🤖'];
@@ -160,7 +161,7 @@ export function AnswerTile({ index, text, onSelect, disabled, state = 'idle', cl
       <Shape aria-hidden className={cn('h-5 w-5 shrink-0 lg:h-6 lg:w-6', (state === 'idle' || state === 'dimmed') && colour)} fill="currentColor" />
       <span className="min-w-0 flex-1 break-words text-left text-lg font-medium leading-snug lg:text-xl">
         <span className="sr-only">{letter(index)}: </span>
-        {text}
+        <Inline>{text}</Inline>
       </span>
       {state === 'right' && <Check aria-label="Correct answer" className="h-6 w-6 shrink-0" strokeWidth={3} />}
       {state === 'wrong' && <X aria-label="Your answer, incorrect" className="h-6 w-6 shrink-0" strokeWidth={3} />}
@@ -210,16 +211,6 @@ export function ResultStage({ good, headline, children }: { good: boolean; headl
   );
 }
 export const RESULT_TITLE = 'text-balance text-6xl font-medium leading-none tracking-tight lg:text-8xl';
-/** Longer questions are set smaller, so the answers stay on the screen. */
-export const questionText = (text: string, onBigScreen = false) =>
-  cn(
-    'text-balance break-words font-medium leading-tight tracking-tight',
-    text.length <= 70
-      ? ['text-[1.75rem]', onBigScreen ? 'lg:text-7xl lg:leading-[1.05]' : 'lg:text-5xl lg:leading-[1.1]']
-      : text.length <= 130
-        ? ['text-2xl', onBigScreen ? 'lg:text-5xl lg:leading-[1.1]' : 'lg:text-4xl']
-        : ['text-xl', onBigScreen ? 'lg:text-4xl' : 'lg:text-3xl'],
-  );
 
 export function ResultBars({ options, counts, correct }: { options: string[]; counts: number[]; correct: number }) {
   const max = Math.max(1, ...counts);
@@ -231,7 +222,7 @@ export function ResultBars({ options, counts, correct }: { options: string[]; co
           <li key={i} className={cn(!isRight && 'text-white/60')}>
             <div className="flex items-baseline gap-3 text-lg font-medium">
               <span className="min-w-0 flex-1 break-words">
-                {option}
+                <Inline>{option}</Inline>
                 {isRight && <Check aria-label="Correct answer" className="ml-2 inline h-5 w-5 text-primary" strokeWidth={3} />}
               </span>
               <span className="tabular-nums">{counts[i] ?? 0}</span>

@@ -1,0 +1,231 @@
+# easy
+What does `git commit` do?
+= Records staged changes in the local history
+- Uploads changes to the server
+- Downloads other people's changes
+- Saves every changed file, staged or not, on the server
+> `git push` is what uploads them.
+
+What does `git clone` do?
+= Copies a repository to your computer
+- Copies one file between branches
+- Makes a backup on the server
+- Merges two repositories
+> It brings the full history unless you ask for less.
+
+What is a container image?
+= A packaged app with everything it needs to run
+- A virtual machine with its own operating system kernel
+- A full copy of a computer's disk
+- A list of running programs
+> A container is a running instance of an image.
+
+What does this print?
+```bash
+printf 'b\na\nb\n' | sort | uniq | wc -l
+```
+= 2
+- 3
+- 1
+- a b
+> `uniq` removes neighbouring repeats, which is why `sort` comes first.
+
+What does continuous integration do?
+= Builds and tests every change automatically
+- Deploys once a year
+- Writes the code for you
+- Merges every change without asking for a review
+> Problems show up while the change is still fresh in your mind.
+
+Which command shows the last lines of a log and follows new ones?
+= `tail -f app.log`
+- `head app.log`
+- `cat app.log`
+- `ls -f app.log`
+> Press Ctrl+C to stop following.
+
+What does `chmod +x run.sh` do?
+= Makes the file executable
+- Runs the file
+- Deletes the file
+- Lets every user edit the file
+> You can then start it with `./run.sh`.
+
+What belongs in `.gitignore`?
+= Build output and local secrets
+- Source code
+- The README
+- Files that change very often
+> It has no effect on files that are already tracked.
+
+# medium
+What does this print?
+```bash
+false && echo A || echo B
+```
+= B
+- A
+- A B
+- false
+> `&&` runs the next command only after success. `||` runs it only after failure.
+
+What does this print?
+```bash
+x=5
+echo '$x' "$x"
+```
+= $x 5
+- 5 5
+- $x $x
+- 5 $x
+> Single quotes keep text exactly as written. Double quotes fill in variables.
+
+What does this print?
+```bash
+false; echo $?
+```
+= 1
+- 0
+- false
+- true
+> `$?` holds the last exit code. Zero means success.
+
+What does this print?
+```bash
+echo "a,b,c" | cut -d, -f2
+```
+= b
+- a
+- a,b
+- c
+> `-d` sets the separator and `-f` picks the field.
+
+How does `git rebase` differ from `git merge`?
+= It rewrites your commits on top of the other branch
+- It deletes the other branch
+- It keeps both histories and adds a merge commit
+- It works only on remote branches
+> Because the commits change, avoid rebasing work that others already use.
+
+A bad commit is already on the shared main branch. What is the safe way to undo it?
+= `git revert`
+- `git reset --hard` and force push
+- Delete the repository
+- `git stash`
+> It adds a new commit that cancels the old one, so nobody's history breaks.
+
+Why copy `package.json` and install before copying the rest in a Dockerfile?
+= The install step stays cached when only code changes
+- Docker can't copy two folders at once
+- Files copied later can't overwrite the installed packages
+- The app starts in the background
+> Docker rebuilds everything after the first changed layer.
+
+Data written inside a container vanishes when it is replaced. What keeps it?
+= A volume
+- A bigger image
+- A second container
+- A longer container name
+> Containers are meant to be thrown away.
+
+What is a blue-green deployment?
+= Two environments, with traffic switched to the new one
+- A release to a small share of users first
+- Replacing servers one by one
+- Two versions, with each user choosing which one they want to use
+> Going back is a quick switch. Releasing to a few users first is called a canary.
+
+What is a rollback plan for?
+= Returning quickly to the last working version
+- Finding out who made the mistake
+- Deleting old logs
+- Repeating a failed release until it succeeds
+> Restore the service first and look for the cause second.
+
+What does infrastructure as code give you?
+= Servers described in files that can be reviewed and repeated
+- Servers that write their own code
+- Code that needs no servers
+- Servers that are set up by hand and then documented in a file
+> A lost environment can be rebuilt from the files.
+
+What is the difference between metrics and logs?
+= Numbers over time, versus records of single events
+- Errors, versus successes
+- Past, versus future
+- Warnings for the team, versus reports for the managers
+> A metric tells you that something is wrong. A log helps you see what.
+
+# hard
+What does this print?
+```bash
+set -e
+false | true
+echo ok
+```
+= ok
+- Nothing
+- false
+- 1
+> A pipeline reports only its last command's result. Add `set -o pipefail` to catch the others.
+
+What does this print?
+```bash
+f="a b"
+set -- $f
+echo $#
+```
+= 2
+- 1
+- 0
+- a b
+> Without quotes the shell splits the value into words. `"$f"` would give 1.
+
+In Kubernetes, what happens when a readiness probe fails?
+= The pod gets no traffic but keeps running
+- The pod is restarted
+- The pod is deleted for good
+- The pod keeps its traffic, but an alert is sent
+> A failing liveness probe is what restarts a container.
+
+A container is killed with exit code 137. What is the likely cause?
+= It ran out of memory
+- A wrong file name
+- The program finished normally
+- The image wasn't found
+> 137 is 128 plus 9, meaning it was killed by signal 9, usually by the memory limit.
+
+Which command finds the commit that introduced a bug by halving the range?
+= `git bisect`
+- `git blame`
+- `git reflog`
+- `git cherry-pick`
+> A thousand commits need only about ten tests.
+
+You ran `git reset --hard` and lost a commit. Where can you find it?
+= In `git reflog`
+- In `git status`
+- In `.gitignore`
+- In `git diff`
+> The commit stays for some weeks before Git cleans it up.
+
+What does an error budget let a team decide?
+= Whether to ship features or fix reliability
+- How many servers to buy
+- How many bugs each person may write
+- When to delete old logs
+> With a 99.9% target, 0.1% may fail. Once it is spent, stability comes first.
+
+About how much downtime does 99.9% availability allow in a 30-day month?
+= 43 minutes
+- 4 minutes
+- 7 hours
+- 3 days
+> 30 days are 43,200 minutes, and 0.1% of that is 43.2.
+
+A rolling release changes a column name and errors appear. Why?
+= Old and new code run at once on one database
+- Rolling releases can't use databases
+- The load balancer caches column names
+- The new servers have no network
+> Add the new column first, move the code over, and remove the old one later.

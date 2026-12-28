@@ -1,0 +1,135 @@
+# easy
+What does the front end of a web app do?
+= Shows the interface and reacts to the user
+- Stores the data permanently
+- Sends invoices to users
+- Decides which users may see which data
+> The back end holds the data and the rules that must be trusted.
+
+What does a CDN do?
+= Serves files from servers close to the user
+- Writes content for the site
+- Stores the main database
+- Runs your server code in several countries
+> Shorter distances mean faster loading and less work for your server.
+
+What is a staging environment?
+= A copy of production for a last check
+- The developer's own laptop
+- The public site
+- A branch for features that aren't finished yet
+> The closer it is to production, the more it can tell you.
+
+What is server-side rendering?
+= The server sends ready HTML
+- The browser builds the page from an empty one
+- The server records the user's screen
+- The page is drawn on paper first
+> People see content before the scripts have loaded.
+
+What is an environment variable good for?
+= Settings that differ between environments
+- Sharing data between users
+- Storing uploaded files
+- Values that change while the program is running
+> The same build can then run in testing and in production.
+
+# medium
+Which rendering fits a blog that changes once a day?
+= Static pages built ahead of time
+- A fresh render for every visitor
+- Everything drawn in the browser
+- A WebSocket for each reader
+> They are quick and cheap to serve, and can be rebuilt after a change.
+
+An uploaded photo must be resized to five sizes. Where should that happen?
+= In a background job after the upload
+- In the database
+- In the request, while the user waits
+- In every visitor's browser
+> Show the original or a placeholder until it is done.
+
+The app must show a "like" at once, even on a slow network. What is the technique called?
+= Optimistic update
+- Lazy loading
+- Debouncing
+- Long polling
+> Show the result first, and undo it if the server says no.
+
+Where should large user uploads be stored?
+= In object storage, with a link in the database
+- In the database as text
+- On the web server's own disk
+- In the server's memory, with a backup made every night
+> With several servers, a file on one disk is invisible to the others.
+
+What is the benefit of a monorepo for a small full-stack team?
+= One change can cover front end and back end
+- The code runs faster
+- Front end and back end no longer need separate tests
+- Each developer has a private copy
+> A change to an API and its caller can be reviewed together.
+
+Sessions are kept in one server's memory. What breaks when a second server is added?
+= Users seem signed out at random
+- Pages load without styles
+- The database locks up
+- HTTPS stops working
+> Keep sessions in a shared store or in a signed cookie.
+
+Which test type finds that the API and the page disagree about a field name?
+= An end-to-end test
+- A unit test of the page with a mocked API
+- A unit test of the API
+- A spelling check
+> A mock repeats your own assumption. Shared types or contract tests help too.
+
+What does horizontal scaling mean?
+= Adding more machines
+- Buying a bigger machine
+- Making the page wider
+- Adding more columns to a table
+> It needs servers that keep no state of their own.
+
+# hard
+A read-heavy app overloads its database. What is the usual first step after indexes and query fixes?
+= Caching or read replicas
+- Splitting the database into shards
+- Moving to microservices
+- Writing a new database
+> Sharding makes joins and transactions much harder, so leave it until it is needed.
+
+A user saves a profile, reloads, and sees the old one. The app uses read replicas. Why?
+= The replica hasn't received the write yet
+- The write was rolled back
+- The browser is offline
+- The replica rejects reads while it is being written to
+> Read from the primary for a moment after a user writes.
+
+How would you design a short-link service's redirects for speed?
+= Cache hot links, since they rarely change
+- Compute the target from the short code
+- Search all links in order
+- Keep each link in its own database
+> Reads vastly outnumber writes, and a few links get most of the visits.
+
+A feed must reach a celebrity's 50 million followers. Why not write to each follower's feed?
+= One post would cause 50 million writes
+- Followers would see it too early
+- Feeds can't hold more than one author
+- The post would be lost
+> A common design writes to feeds for normal accounts and merges celebrity posts in when the feed is read.
+
+What makes a feature flag useful during a release?
+= Code can be live but switched off
+- It marks code as finished
+- It speeds up the build
+- It removes the need for tests
+> You can turn it on for a few people first. Remove the flag when you are done.
+
+Which one is the strongest reason to pick a relational database for orders?
+= Transactions and constraints across related tables
+- It needs no schema
+- It is always faster
+- It stores each order as one document with everything in it
+> Stock, payment and order must agree with each other.

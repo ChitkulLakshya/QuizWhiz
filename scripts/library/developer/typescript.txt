@@ -1,0 +1,251 @@
+# easy
+What happens to TypeScript types when the code runs?
+= They are removed and have no effect
+- They are checked on every call
+- They become JavaScript classes
+- They are sent along with JSON
+> Data from outside still needs a runtime check.
+
+How do you mark a property as optional?
+= `name?: string`
+- `name: string?`
+- `optional name: string`
+- `name!: string`
+> Its type then includes `undefined`.
+
+What does `string | number` mean?
+= The value is a string or a number
+- The value is both at the same time
+- A string that looks like a number
+- A string converted to a number
+> This is a union type.
+
+Does this compile in strict mode?
+```ts
+let age: number = '30';
+```
+= No, a string isn't a number
+- Yes, the string is converted
+- Yes, with a runtime warning
+- No, `let` can't have a type
+> TypeScript never converts values for you.
+
+Does this compile in strict mode?
+```ts
+let city = 'Pune';
+city = 'Delhi';
+```
+= Yes, `city` is inferred as `string`
+- No, `city` has no declared type
+- No, `city` has the type `'Pune'`
+- No, `let` can't change its value
+> With `const` the inferred type would be the exact text `'Pune'`.
+
+Which type means "an array of strings"?
+= `string[]`
+- `[string]`
+- `string{}`
+- `array(string)`
+> `[string]` is a tuple with exactly one string.
+
+What does a function that returns nothing have as its return type?
+= `void`
+- `null`
+- `never`
+- `empty`
+> `never` is for functions that don't finish at all, such as one that always throws.
+
+What does this type allow?
+```ts show
+type Level = 'easy' | 'hard';
+```
+= Only the exact texts `easy` and `hard`
+- Any text that contains `easy` or `hard`
+- Any string at all
+- An object with two keys
+> These are literal types. A typo becomes a compile error.
+
+Why is `any` risky?
+= It turns off type checking for that value
+- It makes the program slower
+- It converts the value to a string
+- It can only be used once per file
+> `unknown` is the safer choice because you must check before using it.
+
+# medium
+What must you do before using a value of type `unknown`?
+= Narrow it with a check
+- Nothing, it acts like `any`
+- Convert it to JSON
+- Declare it with `const`
+> For example `if (typeof x === 'string')`.
+
+Does this compile in strict mode?
+```ts
+function len(s?: string) {
+  return s.length;
+}
+```
+= No, `s` may be `undefined`
+- Yes, `s` is always a string
+- No, the return type is missing
+- Yes, it returns 0 when `s` is missing
+> Use `s?.length` or give `s` a default value.
+
+Does this compile in strict mode?
+```ts
+type A = { kind: 'a'; x: number };
+type B = { kind: 'b'; y: number };
+function get(v: A | B) {
+  if (v.kind === 'a') return v.x;
+  return v.y;
+}
+```
+= Yes, checking `kind` narrows the union
+- No, `x` isn't on both types
+- No, both returns need a cast
+- No, `A` and `B` can't be combined
+> This pattern is called a discriminated union.
+
+What does `Partial<User>` give you?
+= `User` with every property optional
+- `User` with half of the properties
+- Only the optional properties of `User`
+- `User` with every property removed
+> It suits update functions, where callers send only what changed.
+
+What does `Pick<User, 'id' | 'name'>` give you?
+= A type with only `id` and `name`
+- `User` without `id` and `name`
+- The values of `id` and `name`
+- `User` where `id` and `name` are optional
+> `Omit` does the opposite.
+
+What does `keyof User` produce?
+= A union of `User`'s property names
+- An array of `User`'s property names
+- A union of `User`'s property types
+- The number of properties in `User`
+> For `{ id: number; name: string }` it is `'id' | 'name'`.
+
+Does this compile in strict mode?
+```ts
+const sizes = ['s', 'm'] as const;
+type Size = (typeof sizes)[number];
+const x: Size = 'l';
+```
+= No, `Size` is only `'s'` or `'m'`
+- Yes, `Size` is any string
+- No, `typeof` doesn't work on arrays
+- Yes, `as const` allows new values
+> `as const` keeps the exact values, so one list serves both runtime and types.
+
+What does the `!` in `input!.value` do?
+= Tells the compiler it isn't null
+- Checks for null at runtime
+- Throws if `input` is null
+- Turns the value into a boolean
+> It is a promise you make, with no check behind it.
+
+What does this generic express?
+```ts show
+function first<T>(list: T[]): T | undefined {
+  return list[0];
+}
+```
+= The result has the same type as the items
+- The list may hold only one item
+- The result is always `undefined`
+- The function works only for lists of objects
+> Passing `number[]` gives back `number | undefined`.
+
+Does this compile in strict mode?
+```ts
+interface Point { x: number; y: number }
+const p: Point = { x: 1, y: 2, z: 3 };
+```
+= No, `z` isn't in `Point`
+- Yes, extra properties are fine
+- Yes, `z` is silently removed
+- No, interfaces can't hold numbers
+> Object literals are checked for unknown properties. Passing a variable that has more would be allowed.
+
+# hard
+What is the type of `x` in the last line?
+```ts show
+type State =
+  | { ok: true; data: string }
+  | { ok: false };
+declare const s: State;
+if (!s.ok) { const x = s; }
+```
+= `{ ok: false }`
+- `{ ok: true; data: string }`
+- `State`
+- `never`
+> The check removes every member where `ok` is true.
+
+Why assign to a `never` variable in a `default` branch?
+= To get an error when a case is unhandled
+- To make the switch run faster
+- To mark the branch as slow
+- To return early from the function
+> If someone adds a new union member, the assignment stops compiling.
+
+Does this compile in strict mode?
+```ts
+const el: HTMLElement | null = null as any;
+[1].forEach(() => { el.click(); });
+```
+= No, `el` may be `null`
+- Yes, `el` is set before use
+- Yes, `any` removes the check
+- No, `forEach` can't use `el`
+> The declared type still includes `null`, so it has to be checked.
+
+What does `satisfies` do that a type annotation doesn't?
+= Checks the shape but keeps the exact inferred type
+- Checks the value again at runtime
+- Converts the value to the given type
+- Makes all properties read-only, including the nested ones
+> `const c = {...} satisfies Config` catches mistakes and still knows each literal value.
+
+What does `infer` do in a conditional type?
+= Names a type found while matching
+- Guesses a type at runtime
+- Imports a type from another file
+- Makes a parameter optional
+> `T extends Promise<infer U> ? U : T` gives the type inside a promise.
+
+TypeScript is structurally typed. What does that mean?
+= Types match when their shapes match
+- Types match when their names match
+- Types must be declared before use
+- Types are stored in a tree
+> Two unrelated interfaces with the same properties are interchangeable.
+
+What does `Record<Role, string>` require when `Role` is a union of three names?
+= A string for every one of the three names
+- A string for at least one of the names
+- Any object with string values
+- Three strings in an array
+> Add a fourth role and every such object must be updated, which the compiler will point out.
+
+Response data is written as `const user = data as User`. What is the loophole?
+= Nothing checks that the data matches
+- It copies the data and wastes memory
+- It fails when `User` is an interface
+- It makes every property optional
+> `as` only silences the compiler. Validate outside data with a schema.
+
+Does this compile in strict mode?
+```ts
+function set<T, K extends keyof T>(
+  o: T, k: K, v: T[K]) { o[k] = v; }
+set({ age: 3 }, 'age', '4');
+```
+= No, `age` needs a number
+- Yes, any value is allowed
+- No, `keyof` needs an interface
+- No, `T` must be given by hand
+> `T[K]` looks up the type of exactly that property.

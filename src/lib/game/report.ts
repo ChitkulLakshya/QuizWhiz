@@ -1,4 +1,5 @@
 import type { Participant, Question, Standing } from '@/types/quiz';
+import { plainQuestion } from './text.ts';
 
 export interface QuestionReport {
   answered: number;
@@ -30,7 +31,7 @@ export function csvCell(value: string | number): string {
 
 export function reportCsv(questions: Question[], players: Participant[], rows: Standing[]): string {
   const byId = new Map(players.map((p) => [p.id, p]));
-  const header = ['Rank', 'Player', 'Score', 'Correct', ...questions.map((q, i) => `Q${i + 1}: ${q.questionText}`)];
+  const header = ['Rank', 'Player', 'Score', 'Correct', ...questions.map((q, i) => `Q${i + 1}: ${plainQuestion(q.questionText)}`)];
   const lines = rows.map((r) => {
     const answers = byId.get(r.id)?.answers ?? {};
     return [r.rank, r.name, r.score, r.correct, ...questions.map((q, i) => q.options[answers[String(i)]] ?? '')];

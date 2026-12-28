@@ -10,6 +10,7 @@ import { reportCsv, reportQuestions } from '@/lib/game/report';
 import { useUser } from '@/hooks/use-user';
 import type { Participant, Question, Quiz } from '@/types/quiz';
 import { FullScreenMessage, GameButton, GameLink, Loading, PAGE_TITLE, Panel, ResultBars, StandingsList } from '@/components/game/parts';
+import { QuestionInList } from '@/components/game/question-text';
 
 interface Data {
   quiz: Quiz;
@@ -91,7 +92,7 @@ export default function ReportClient() {
                 <li key={q.id}>
                   <Panel>
                     <div className="mb-5 flex items-start justify-between gap-4">
-                      <h2 className="text-lg font-medium">{i + 1}. {q.questionText}</h2>
+                      <div className="min-w-0 flex-1 text-lg"><QuestionInList number={i + 1} text={q.questionText} /></div>
                       <span className="shrink-0 text-right"><span className="block font-medium tracking-tight text-2xl text-primary">{Math.round(report[i].accuracy * 100)}%</span><span className="text-sm text-white/60">correct</span></span>
                     </div>
                     <ResultBars options={q.options} counts={report[i].counts} correct={q.correctOptionIndex} />

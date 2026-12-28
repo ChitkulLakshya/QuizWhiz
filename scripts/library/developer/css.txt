@@ -1,0 +1,212 @@
+# easy
+What does `box-sizing: border-box` change?
+= `width` includes padding and border
+- `width` includes the margin
+- Borders are drawn outside the box
+- Padding is ignored
+> A 200px box stays 200px wide when you add padding.
+
+Which property creates space between flex items without touching the outer edges?
+= `gap`
+- `margin`
+- `padding`
+- `spacing`
+> `gap` works in flex and grid layouts.
+
+Which value of `position` keeps an element fixed to the viewport while scrolling?
+= `fixed`
+- `relative`
+- `absolute`
+- `static`
+> `absolute` is placed relative to its nearest positioned ancestor and scrolls with it.
+
+What does `display: none` do that `visibility: hidden` does not?
+= Removes the element from the layout
+- Hides the element from sight
+- Stops clicks on the element
+- Hides it from screen readers
+> With `visibility: hidden` the element is invisible but still takes up space.
+
+Which selector matches elements with the class `card`?
+= `.card`
+- `#card`
+- `card`
+- `*card`
+> A dot is for classes and a hash is for ids.
+
+What is `1rem` relative to?
+= The font size of the root element
+- The font size of the parent
+- The width of the viewport
+- The height of a text line
+> `em` is relative to the element's own font size, which it usually inherits.
+
+Which property controls stacking when elements overlap?
+= `z-index`
+- `order`
+- `float`
+- `overflow`
+> It works on positioned elements and on flex or grid items.
+
+In a flex row, which property places items along the horizontal axis?
+= `justify-content`
+- `align-items`
+- `align-content`
+- `vertical-align`
+> `justify-content` follows the main axis. `align-items` follows the cross axis.
+
+Which rule applies styles only on screens at least 768px wide?
+= `@media (min-width: 768px)`
+- `@media (max-width: 768px)`
+- `@screen (width: 768px)`
+- `@supports (min-width: 768px)`
+> Starting from small screens and adding `min-width` rules is called mobile first.
+
+What does `margin: 0 auto` do to a block with a set width?
+= Centres it horizontally
+- Centres it vertically
+- Centres the text inside it
+- Removes all its margins
+> The free space is split evenly between left and right.
+
+# medium
+Which selector has the highest specificity?
+= `#menu`
+- `.nav .item .link`
+- `nav ul li a`
+- `a:hover`
+> One id beats any number of classes or elements.
+
+What does `grid-template-columns: repeat(3, 1fr)` create?
+= Three columns sharing the free space equally
+- Three rows of equal height
+- Three columns of one pixel each
+- Three columns, each as wide as its longest word
+> `fr` stands for a fraction of the space left over.
+
+Two margins of 20px and 30px meet between stacked blocks. How big is the space?
+= 30px
+- 50px
+- 20px
+- 25px
+> Vertical margins of neighbouring blocks collapse to the larger one. This does not happen in flex or grid.
+
+What does `position: sticky` need in order to work?
+= An offset such as `top: 0`
+- A fixed height
+- `display: flex` on the parent
+- A `z-index`
+> It also stops working if an ancestor has `overflow: hidden`, because it sticks within that ancestor.
+
+What does `flex: 1` mean for an item?
+= It grows to share the free space
+- It keeps its natural width
+- It takes exactly one pixel
+- It is placed first
+> It is short for `flex-grow: 1`, `flex-shrink: 1` and `flex-basis: 0%`.
+
+How do you read a custom property named `--brand`?
+= `var(--brand)`
+- `$brand`
+- `get(--brand)`
+- `@brand`
+> Custom properties inherit and can be changed at runtime, unlike Sass variables.
+
+Which unit is safest for a full-height screen on phones, where browser bars slide away?
+= `dvh`
+- `vh`
+- `px`
+- `em`
+> `100vh` can be taller than the visible area while the address bar is showing.
+
+What does `clamp(1rem, 4vw, 2rem)` return?
+= 4vw, kept between 1rem and 2rem
+- The average of the three values
+- 1rem on phones and 2rem on laptops
+- The largest of the three values
+> The order is minimum, preferred, maximum.
+
+Which properties can usually be animated without triggering layout?
+= `transform` and `opacity`
+- `width` and `height`
+- `top` and `left`
+- `margin` and `padding`
+> The browser can often move and fade a layer on the GPU, which keeps motion smooth.
+
+What does `:focus-visible` match?
+= A focused element when focus should be shown
+- Any element that can be focused
+- An element that has scrolled into view
+- The parent of a focused element
+> It lets keyboard users see a ring without showing one on every mouse click.
+
+What does `object-fit: cover` do to an image in a fixed box?
+= Fills the box and crops the overflow
+- Stretches the image to fit the box
+- Shows the whole image with empty bands
+- Repeats the image to fill the box
+> `contain` is the one that shows the whole image.
+
+Why might `z-index: 9999` still sit under another element?
+= Its parent forms a lower stacking context
+- The highest allowed value is 999
+- `z-index` only works on images
+- The other element comes later in the HTML
+> `z-index` is compared inside a stacking context. `transform` and `opacity` below 1 create one.
+
+# hard
+Which selector has zero specificity?
+= `:where(#main .card)`
+- `:is(#main .card)`
+- `:not(.card)`
+- `[class]`
+> `:is()` and `:not()` take the specificity of their most specific argument. `:where()` always counts as zero.
+
+A flex item with long text refuses to shrink and overflows. What is the usual fix?
+= `min-width: 0` on the item
+- `flex-wrap: nowrap` on the parent
+- `width: 100%` on the text
+- `overflow: visible` on the item
+> Flex items default to `min-width: auto`, so they won't shrink below their content.
+
+What do container queries respond to?
+= The size of an ancestor element
+- The size of the browser window
+- The number of child elements
+- The type of input device
+> A card can then adapt to a sidebar or a main column without knowing the page width.
+
+What decides the winner first when two normal rules in different cascade layers conflict?
+= Layer order
+- Specificity
+- Source order
+- Selector length
+> The later layer wins even if its selector is weaker. Unlayered styles beat all layers.
+
+What does `contain: content` promise the browser?
+= The inside won't affect the outside's layout or paint
+- The content will never change
+- The element is always visible
+- The outside's styles won't be inherited by the inside
+> The browser can then skip work when only the inside changes.
+
+An element has `transform: translateZ(0)`. How does `position: fixed` behave inside it?
+= It is fixed to that element, not the viewport
+- It is ignored and acts as `static`
+- It is fixed to the viewport as usual
+- It is fixed to the nearest scroll bar
+> A transformed ancestor becomes the containing block for fixed descendants.
+
+What does `prefers-reduced-motion: reduce` tell a site?
+= The user asked their system for less animation
+- The device is too slow for animation
+- The battery is running low
+- The browser has disabled CSS animation
+> Large movement can cause nausea for some people, so replace it with a fade or nothing.
+
+`<p class="a b">` and the rules `.b { color: red } .a { color: blue }`, in that order. What colour is the text?
+= Blue
+- Red
+- Purple
+- Black
+> Specificity is equal, so the later rule wins. The order inside the `class` attribute doesn't matter.

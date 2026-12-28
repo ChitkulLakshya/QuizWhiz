@@ -11,7 +11,7 @@ export default function Home() {
     <main className="text-white">
       <Hero />
       <Steps />
-      <Topics topics={TOPICS} />
+      <Topics topics={TOPICS} total={library.total} />
       <Finish />
     </main>
   );

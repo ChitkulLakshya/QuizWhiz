@@ -20,6 +20,7 @@ import {
 } from '@/lib/game/engine';
 import { syncClock, useQuestionClock } from '@/lib/game/clock';
 import { GRACE_MS, resolveSettings } from '@/lib/game/scoring';
+import { splitQuestion } from '@/lib/game/text';
 import { getQuestions } from '@/lib/firebase-service';
 import { joinUrl } from '@/lib/ai-client';
 import { useGameSounds } from '@/hooks/use-game-sounds';
@@ -43,8 +44,8 @@ import {
   ResultBars,
   StandingsList,
   TimerBar,
-  questionText,
 } from './parts';
+import { Inline, QuestionHeading } from './question-text';
 
 const Confetti = dynamic(() => import('react-confetti'), { ssr: false });
 const AUTO_ADVANCE_SEC = 8;
@@ -207,6 +208,7 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
 
   const me = players.find((p) => p.id === uid);
   const myChoice = me?.answers?.[String(index)];
+  const hasCode = !!quiz.live && !!splitQuestion(quiz.live.questionText).code;
   const answersOpen = asking && clock.leadLeft === 0 && clock.timeLeft > 0;
 
   return (
@@ -241,31 +243,34 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
 
         {quiz.status === 'active' && quiz.live && !revealed && (
           <div className="flex flex-1 flex-col gap-6 lg:gap-10">
-            <div className="flex flex-1 flex-col items-start justify-center gap-4 lg:justify-start lg:pt-6">
-              {quiz.live.doublePoints && <DoublePoints />}
-              {!(asking && clock.leadLeft > 0) && <TimerBar timeLeft={asking ? clock.timeLeft : 0} limitSec={quiz.live.timeLimit} />}
-              <h1 className={cn(questionText(quiz.live.questionText, true), 'max-w-6xl')}>{quiz.live.questionText}</h1>
+            {/* Code needs height, so its answers move beside it. */}
+            <div className={cn('flex flex-1 flex-col gap-6 lg:gap-10', hasCode && 'lg:grid lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-16')}>
+              <div className="flex flex-1 flex-col items-start justify-center gap-4 lg:justify-start lg:pt-6">
+                {quiz.live.doublePoints && <DoublePoints />}
+                {!(asking && clock.leadLeft > 0) && <TimerBar timeLeft={asking ? clock.timeLeft : 0} limitSec={quiz.live.timeLimit} />}
+                <QuestionHeading text={quiz.live.questionText} onBigScreen />
+              </div>
+              {asking && clock.leadLeft > 0 ? (
+                <GetReady leadLeft={clock.leadLeft} />
+              ) : (
+                <>
+                  <div className={cn('grid grid-cols-1 gap-2 lg:gap-4', !hasCode && 'lg:grid-cols-2')}>
+                    {quiz.live.options.map((option, i) => (
+                      <AnswerTile
+                        key={i}
+                        index={i}
+                        text={option}
+                        className={hasCode ? 'lg:min-h-20 lg:px-8 lg:[&>span]:text-2xl' : 'lg:min-h-24 lg:px-8 xl:min-h-28 lg:[&>span]:text-3xl'}
+                        onSelect={me ? () => submitAnswer(quiz.id, uid, index, i).catch(() => toast({ variant: 'destructive', title: "Your answer didn't go through" })) : undefined}
+                        disabled={!answersOpen || myChoice !== undefined}
+                        state={myChoice === undefined ? 'idle' : myChoice === i ? 'chosen' : 'dimmed'}
+                      />
+                    ))}
+                  </div>
+                  {me && <HostKeys active={answersOpen && myChoice === undefined} count={quiz.live.options.length} onAnswer={(i) => submitAnswer(quiz.id, uid, index, i).catch(() => {})} />}
+                </>
+              )}
             </div>
-            {asking && clock.leadLeft > 0 ? (
-              <GetReady leadLeft={clock.leadLeft} />
-            ) : (
-              <>
-                <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-4">
-                  {quiz.live.options.map((option, i) => (
-                    <AnswerTile
-                      key={i}
-                      index={i}
-                      text={option}
-                      className="lg:min-h-24 lg:px-8 xl:min-h-28 lg:[&>span]:text-3xl"
-                      onSelect={me ? () => submitAnswer(quiz.id, uid, index, i).catch(() => toast({ variant: 'destructive', title: "Your answer didn't go through" })) : undefined}
-                      disabled={!answersOpen || myChoice !== undefined}
-                      state={myChoice === undefined ? 'idle' : myChoice === i ? 'chosen' : 'dimmed'}
-                    />
-                  ))}
-                </div>
-                {me && <HostKeys active={answersOpen && myChoice === undefined} count={quiz.live.options.length} onAnswer={(i) => submitAnswer(quiz.id, uid, index, i).catch(() => {})} />}
-              </>
-            )}
             <div className="flex min-h-14 flex-wrap items-center justify-between gap-4">
               <p className="text-lg lg:text-2xl" aria-live="polite">
                 <span className="font-medium tabular-nums">{answered}</span>
@@ -289,13 +294,13 @@ export function HostGame({ quiz, uid }: { quiz: Quiz; uid: string }) {
           <div className="flex flex-1 flex-col gap-8">
             <div className="grid flex-1 content-start gap-10 lg:grid-cols-2 lg:content-center lg:gap-24">
               <div>
-                <h1 className={questionText(quiz.live.questionText)}>{quiz.live.questionText}</h1>
+                <div className="space-y-4"><QuestionHeading text={quiz.live.questionText} /></div>
                 <div className="mt-8 lg:mt-12"><ResultBars options={quiz.live.options} counts={quiz.reveal.optionCounts} correct={quiz.reveal.correctOptionIndex} /></div>
-                {quiz.reveal.explanation && <p className="mt-6 max-w-prose text-lg text-white/60">{quiz.reveal.explanation}</p>}
+                {quiz.reveal.explanation && <p className="mt-6 max-w-prose text-lg text-white/60"><Inline>{quiz.reveal.explanation}</Inline></p>}
               </div>
               <section aria-label="Leaderboard" className="lg:self-center lg:[&_li]:py-4 lg:[&_li]:text-2xl"><StandingsList rows={quiz.standings ?? []} highlight={me?.id} showGain /></section>
             </div>
-            <div className="sticky bottom-0 -mx-5 flex justify-end bg-background px-5 py-4 lg:static lg:mx-0 lg:p-0">
+            <div className="sticky bottom-0 -mx-5 flex justify-end bg-background px-5 py-4 lg:-mx-16 lg:px-16">
               <GameButton size="lg" arrow className="w-full lg:w-auto" disabled={busy} onClick={next}>
                 {isLast ? 'Show final results' : 'Next question'}
                 {advanceIn !== null && ` (${advanceIn})`}

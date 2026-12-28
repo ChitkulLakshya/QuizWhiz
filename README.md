@@ -77,7 +77,7 @@ all with AI-powered question generation and zero participant sign-ups.
 **Playing**
 - Join with a six-digit code, link or QR code. No account needed.
 - Pick a nickname and avatar. A refresh or lost connection keeps your seat and score.
-- Practise alone or host from a built-in library of about 39,900 questions in 30 topics, at three levels. See [docs/LIBRARY.md](docs/LIBRARY.md).
+- Practise alone or host from a built-in library of about 40,000 questions in 39 topics, at three levels. Nine of the topics are developer roles, with code questions. See [docs/LIBRARY.md](docs/LIBRARY.md).
 - Type any other subject and the AI writes the questions.
 
 **Hosting**

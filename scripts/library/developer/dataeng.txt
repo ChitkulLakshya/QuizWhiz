@@ -1,0 +1,163 @@
+# easy
+What does ETL stand for?
+= Extract, transform, load
+- Enter, test, launch
+- Evaluate, train, learn
+- Export, transfer, log
+> With ELT, raw data is loaded first and transformed inside the warehouse.
+
+What is a data warehouse built for?
+= Analysis over large amounts of history
+- Serving a single record very quickly
+- Storing photos and videos
+- Running a website
+> A transactional database handles the many small reads and writes of an app.
+
+What does a scheduler such as Airflow do?
+= Runs tasks in order and at set times
+- Stores the data
+- Makes each query run on several machines
+- Writes the queries
+> It also retries failed tasks and shows which step broke.
+
+Which format stores data by column?
+= Parquet
+- CSV
+- JSON
+- XML
+> Reading two columns out of a hundred then touches only a small part of the file.
+
+What is batch processing?
+= Handling data in groups at intervals
+- Handling each event as it arrives
+- Handling data by hand
+- Deleting data in groups
+> It is simpler than streaming, and fine when results may be an hour old.
+
+What is a data lake?
+= A store for raw data in any format
+- A copy of a website
+- A table with one row per customer
+- A type of chart
+> Without order and descriptions it turns into what people call a data swamp.
+
+# medium
+Why should a pipeline step be idempotent?
+= Running it again must not duplicate data
+- It must run only once a year
+- It must finish before the next step can be planned
+- It must run faster each time
+> Retries and re-runs happen. Replacing a whole day's partition is a simple way to get this.
+
+In a star schema, what does the fact table hold?
+= Measured events, with keys to the dimensions
+- Descriptions of customers and products
+- Only the names of other tables
+- The rights of each user
+> Dimension tables hold the descriptions, such as product names.
+
+What does partitioning a table by date achieve?
+= Queries for one day skip the other days
+- Every query becomes twice as fast
+- Dates are stored more precisely
+- Old data is deleted by itself
+> It helps only if queries filter on that column.
+
+What does "exactly-once" processing usually rely on in practice?
+= Repeated deliveries combined with idempotent or transactional writes
+- A network that never fails
+- Sending each message a single time
+- A broker that deletes each message as soon as it has been sent once
+> A sender that hears nothing can't know whether the message arrived.
+
+In Kafka, what is guaranteed about order?
+= Messages keep their order within a partition
+- All messages in a topic are in order
+- Order is guaranteed only for small messages
+- Nothing about order is guaranteed
+> Give related messages the same key so that they land in the same partition.
+
+What does change data capture do?
+= Streams a database's changes to other systems
+- Takes a screenshot of a dashboard
+- Checks data for spelling errors
+- Copies the whole database every night
+> It usually reads the database's own log, so it adds little load.
+
+What is a slowly changing dimension of type 2?
+= Each change adds a new row with its valid dates
+- Each change overwrites the old value
+- The old value moves to a second column of the same row
+- Changes are stored in a text file
+> You can then report a sale under the address the customer had at that time.
+
+What is a Spark transformation, such as `filter`, until an action is called?
+= Only a plan: nothing has run yet
+- Already finished in the background
+- Saved to disk
+- Running on one machine
+> Waiting lets Spark arrange the whole plan before it starts.
+
+A source quietly renames a column and reports break. What helps most?
+= A data contract with automated schema checks
+- A larger cluster
+- More frequent reports
+- A backup of the source from the day before
+> The load should fail loudly at the edge, before wrong numbers reach people.
+
+What does backfilling mean?
+= Processing past data again with the current logic
+- Loading today's data again after a failed run
+- Copying data to a backup
+- Deleting old partitions
+> It is much easier when each run handles one clear time range.
+
+# hard
+One Spark task runs for an hour while the others take a minute. What is the likely cause?
+= Data skew: one key has most of the rows
+- Too little data
+- Too many small tasks
+- The hour-long task runs on the first machine
+> Adding a random suffix to the hot key or broadcasting the small table can help.
+
+What is a shuffle in Spark, and why does it matter?
+= Moving data between machines, which is slow
+- Sorting files by name, which is free
+- Picking random rows for a test
+- Restarting failed tasks
+> Joins and groupings usually need one.
+
+When is a broadcast join a good choice?
+= When one table is small enough to fit in memory
+- When both tables are huge
+- When neither table has a key
+- When both tables are partitioned by the same date column
+> Every machine gets the small table, so the large one needn't move.
+
+What does a watermark do in stream processing?
+= Decides how long to wait for late events
+- Removes events that have been received twice
+- Limits the size of a message
+- Counts the number of consumers
+> Results are final once the watermark has passed the end of the window.
+
+Why do many tiny files slow down a data lake?
+= Opening and listing files costs more than reading them
+- Small files can't be compressed
+- Each file needs its own copy of the table's access rights
+- They must be read in order
+> Merge them regularly into larger files. This is called compaction.
+
+Which question does data lineage answer?
+= Where a number came from and what depends on it
+- Who is looking at a dashboard now
+- Which users have the right to change a number
+- How much storage is left
+> It shows what else breaks when you change a table.
+
+What does an event's processing time differ from its event time by?
+= The delay before it reached the system
+- The user's time zone
+- The time needed to write its result
+- The number of partitions
+> A phone without signal can send events hours later, so group by event time.

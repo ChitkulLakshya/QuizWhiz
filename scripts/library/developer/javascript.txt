@@ -1,0 +1,488 @@
+# easy
+Which keyword declares a variable that can't be reassigned?
+= `const`
+- `let`
+- `var`
+- `static`
+> `const` stops reassignment, but an object it holds can still be changed.
+
+What does this print?
+```js
+console.log(typeof null);
+```
+= object
+- null
+- undefined
+- string
+> A mistake in the first version of JavaScript that can't be fixed without breaking sites.
+
+What does this print?
+```js
+console.log(1 + '2');
+```
+= 12
+- 3
+- NaN
+- TypeError
+> With a string on either side, `+` joins text.
+
+What does this print?
+```js
+const nums = [1, 2, 3];
+console.log(nums.map(n => n * 2));
+```
+= [ 2, 4, 6 ]
+- [ 1, 2, 3 ]
+- 12
+- undefined
+> `map` returns a new array and leaves the original alone.
+
+Which operator compares without converting types?
+= `===`
+- `==`
+- `=`
+- `=>`
+> `==` converts first, so `0 == ''` is true.
+
+What does this print?
+```js
+let x;
+console.log(x);
+```
+= undefined
+- null
+- 0
+- ReferenceError
+> A declared variable without a value is `undefined`.
+
+What does this print?
+```js
+const user = { name: 'Ana' };
+user.name = 'Ben';
+console.log(user.name);
+```
+= Ben
+- Ana
+- TypeError
+- undefined
+> `const` protects the variable, not what is inside the object.
+
+Which array method keeps only the items that pass a test?
+= `filter`
+- `map`
+- `find`
+- `forEach`
+> `find` returns only the first match.
+
+What does `JSON.parse` do?
+= Turns JSON text into a JavaScript value
+- Turns a JavaScript value into JSON text
+- Downloads JSON from a server
+- Checks a file for syntax errors
+> `JSON.stringify` goes the other way.
+
+What does this print?
+```js
+console.log([1, 2, 3].length);
+```
+= 3
+- 2
+- 4
+- undefined
+> `length` counts items. The last index is one less.
+
+What does this print?
+```js
+const { a, b = 5 } = { a: 1 };
+console.log(a, b);
+```
+= 1 5
+- 1 undefined
+- undefined 5
+- 5 1
+> The default applies because `b` is missing.
+
+Which statement about `async` functions is true?
+= They always return a promise
+- They always run on another thread
+- They block the page until finished
+- They can't throw errors
+> Even `return 1` becomes a promise that resolves to 1.
+
+What does this print?
+```js
+console.log([...'abc']);
+```
+= [ 'a', 'b', 'c' ]
+- [ 'abc' ]
+- abc
+- [ '...abc' ]
+> Strings are iterable, so spread gives the characters.
+
+What does this print?
+```js
+console.log(Boolean(''), Boolean('0'));
+```
+= false true
+- false false
+- true true
+- true false
+> Only the empty string is falsy. `'0'` has a character in it.
+
+# medium
+What does this print?
+```js
+console.log('A');
+setTimeout(() => console.log('B'), 0);
+Promise.resolve()
+  .then(() => console.log('C'));
+console.log('D');
+```
+= A D C B
+- A B C D
+- A D B C
+- A C D B
+> Synchronous code runs first, then promise callbacks, then timers.
+
+What does this print?
+```js
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i));
+}
+```
+= 3 3 3
+- 0 1 2
+- 0 0 0
+- 1 2 3
+> `var` makes one shared `i`, which is 3 by the time the timers run. `let` would give 0 1 2.
+
+What does this print?
+```js
+console.log(0.1 + 0.2 === 0.3);
+```
+= false
+- true
+- 0.3
+- NaN
+> Binary floating point gives 0.30000000000000004. Compare with a small tolerance or use whole cents.
+
+What does this print?
+```js
+const a = [1, 2];
+const b = a;
+b.push(3);
+console.log(a.length);
+```
+= 3
+- 2
+- 1
+- undefined
+> Both names point at the same array.
+
+What does this print?
+```js
+console.log([10, 9, 1].sort());
+```
+= [ 1, 10, 9 ]
+- [ 1, 9, 10 ]
+- [ 10, 9, 1 ]
+- [ 9, 10, 1 ]
+> By default `sort` compares as text. Use `(a, b) => a - b` for numbers.
+
+What does this print?
+```js
+const f = () => { value: 1 };
+console.log(f());
+```
+= undefined
+- { value: 1 }
+- 1
+- SyntaxError
+> The braces are a function body, not an object. Wrap it: `({ value: 1 })`.
+
+What does this print?
+```js
+console.log(null ?? 'x', 0 ?? 'y');
+```
+= x 0
+- x y
+- null 0
+- null y
+> `??` only replaces `null` and `undefined`, so 0 survives. `||` would replace it.
+
+What does this print?
+```js
+const o = { a: { b: 1 } };
+const copy = { ...o };
+copy.a.b = 2;
+console.log(o.a.b);
+```
+= 2
+- 1
+- undefined
+- TypeError
+> Spread copies one level. `structuredClone(o)` copies all of it.
+
+What does this print?
+```js
+function counter() {
+  let n = 0;
+  return () => ++n;
+}
+const next = counter();
+next();
+console.log(next());
+```
+= 2
+- 1
+- 0
+- undefined
+> The inner function keeps access to `n`. This is a closure.
+
+What does this print?
+```js
+console.log(x);
+var x = 5;
+```
+= undefined
+- 5
+- ReferenceError
+- null
+> The declaration is hoisted, the value is not. With `let` it would throw.
+
+What does this print?
+```js
+console.log(NaN === NaN);
+```
+= false
+- true
+- NaN
+- TypeError
+> `NaN` is not equal to anything, itself included. Use `Number.isNaN`.
+
+What does this print?
+```js
+const p = Promise.reject('no');
+p.catch(e => e + '!')
+  .then(v => console.log(v));
+```
+= no!
+- no
+- undefined
+- !
+> `catch` returns a new promise that carries on with the value it returned.
+
+What is the bug here?
+```js show
+const users = ids.map(async id => {
+  return await fetchUser(id);
+});
+console.log(users[0].name);
+```
+= `users` holds promises, not users
+- `map` can't call a function twice
+- `await` isn't allowed in an arrow function
+- `ids` is changed by `map`
+> Use `const users = await Promise.all(ids.map(fetchUser))`.
+
+What is the loophole in this check?
+```js show
+if (discount) {
+  applyDiscount(discount);
+} else {
+  askForDiscount();
+}
+```
+= A discount of 0 counts as missing
+- A discount of 10 counts as missing
+- Text discounts throw an error
+- Both branches can run
+> 0 is falsy. Check `discount !== undefined` when zero is a valid value.
+
+You need the results of three independent requests. Which is fastest?
+= `Promise.all` on the three
+- `await` each one in turn
+- `Promise.race` on the three
+- A `for await` loop over them
+> They start together, so you wait for the slowest instead of the sum.
+
+What does this print?
+```js
+const m = new Map([['a', 1]]);
+m.set('a', 2);
+console.log(m.size, m.get('a'));
+```
+= 1 2
+- 2 1
+- 2 2
+- 1 1
+> Keys are unique, so setting an existing key replaces its value.
+
+What does this print?
+```js
+console.log([1, 2, 3].reduce((a, b) => a + b));
+```
+= 6
+- 123
+- [ 1, 3, 6 ]
+- NaN
+> Without a starting value, the first item is used as the start.
+
+# hard
+What does this print?
+```js
+async function run() {
+  console.log(1);
+  await null;
+  console.log(2);
+}
+run();
+console.log(3);
+```
+= 1 3 2
+- 1 2 3
+- 3 1 2
+- 1 3
+> The part after `await` is queued, so the caller continues first.
+
+What does this print?
+```js
+const obj = {
+  name: 'Q',
+  hi: () => typeof this?.name,
+};
+console.log(obj.hi());
+```
+= undefined
+- string
+- Q
+- TypeError
+> Arrow functions take `this` from the surrounding code, not from the object they are called on.
+
+What does this print?
+```js
+console.log([] + {});
+```
+= [object Object]
+- 0
+- NaN
+- TypeError
+> The array becomes an empty string and the object becomes its default text.
+
+What does this print?
+```js
+console.log(['1', '2', '3'].map(parseInt));
+```
+= [ 1, NaN, NaN ]
+- [ 1, 2, 3 ]
+- [ 1, 2, NaN ]
+- [ NaN, NaN, NaN ]
+> `map` also passes the index, which `parseInt` takes as the number base.
+
+What does this print?
+```js
+const a = {};
+const b = { k: 1 };
+const c = { k: 2 };
+a[b] = 'x';
+a[c] = 'y';
+console.log(a[b]);
+```
+= y
+- x
+- undefined
+- { k: 1 }
+> Object keys become text, so both keys are `[object Object]`. A `Map` keeps them apart.
+
+What does this print?
+```js
+function f() {
+  try { return 'a'; }
+  finally { return 'b'; }
+}
+console.log(f());
+```
+= b
+- a
+- ab
+- undefined
+> A `return` in `finally` overrides the earlier one, which is a good reason to avoid it.
+
+What does this print?
+```js
+class A {
+  static n = 0;
+  constructor() { A.n++; }
+}
+class B extends A {}
+new B(); new A();
+console.log(B.n);
+```
+= 2
+- 1
+- 0
+- undefined
+> `B` has no `n` of its own, so it reads the one on `A`.
+
+What does this print?
+```js
+const arr = [1, 2, 3];
+arr[10] = 11;
+console.log(arr.length);
+```
+= 11
+- 4
+- 10
+- 3
+> `length` is the highest index plus one. The gap holds empty slots.
+
+What does this print?
+```js
+function* g() {
+  const x = yield 1;
+  console.log(x);
+}
+const it = g();
+it.next('a');
+it.next('b');
+```
+= b
+- a
+- 1
+- undefined
+> The first `next` starts the generator, so its argument has nowhere to go.
+
+Which one frees memory sooner once an object is no longer used elsewhere?
+= A `WeakMap` with the object as key
+- A `Map` with the object as key
+- An array holding the object
+- A `Set` holding the object
+> A `WeakMap` doesn't keep its keys alive, which suits caches tied to objects.
+
+What causes a memory leak most directly in a long-lived page?
+= Listeners added repeatedly and never removed
+- Variables declared with `const`
+- Functions declared inside other functions
+- Calling `JSON.parse` often
+> Each listener keeps everything it refers to in memory.
+
+What does debouncing a search box do?
+= Waits until typing pauses, then searches once
+- Searches at most once every fixed interval
+- Cancels every search but the first
+- Caches results for repeated searches
+> Running at most once per interval is throttling.
+
+What does this print?
+```js
+Promise.all([
+  Promise.resolve(1),
+  Promise.reject('x'),
+  Promise.resolve(3),
+]).then(console.log, e => console.log(e));
+```
+= x
+- [ 1, 'x', 3 ]
+- [ 1, 3 ]
+- 1
+> One rejection rejects the whole. `Promise.allSettled` reports each result.

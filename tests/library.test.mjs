@@ -4,6 +4,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { choosePacks, keyOf, pickQuestions } from '../src/lib/game/pick.ts';
 import { toQuestions } from '../src/lib/game/questions.ts';
 import { givesAway, overlaps, problemWith } from '../scripts/library/quality.mjs';
+import { ROLES, SKILLS, readRole, readSkill } from '../scripts/library/developer.mjs';
+import { splitQuestion } from '../src/lib/game/text.ts';
 
 const topic = { id: 't', name: 'T', group: 'G', counts: { easy: 60, medium: 50, hard: 4 }, packs: [['easy-w1', 50], ['easy-o1', 10], ['medium-w1', 50], ['hard-w1', 4]] };
 const bank = (n, open = 'Unique') => Array.from({ length: n }, (_, i) => [`${open} ${i} a b c?`, `right ${i}`, ['x', 'y', 'z']]);
@@ -63,4 +65,19 @@ test('every published question is complete, playable and listed in the index', (
     assert.equal(total, t.counts.easy + t.counts.medium + t.counts.hard, t.id);
     assert.ok(texts.size >= total * 0.99, `${t.id} repeats itself`);
   }
+});
+
+test('developer questions show their code and never give the answer away by length', () => {
+  const all = SKILLS.flatMap(readSkill);
+  assert.ok(all.length >= 400);
+  for (const role of Object.keys(ROLES)) assert.ok(readRole(role).length >= 70, role);
+  for (const q of all) {
+    assert.equal(problemWith(q), null, q.prompt);
+    const parts = splitQuestion(q.question);
+    assert.equal(parts.prose, q.prompt);
+    assert.equal(parts.code, q.code?.text);
+    assert.equal((q.prompt + q.correct + q.wrong.join('') + q.why).split('`').length % 2, 1, `unclosed code mark: ${q.prompt}`);
+  }
+  const longest = all.filter((q) => q.wrong.every((w) => w.length < q.correct.length)).length / all.length;
+  assert.ok(longest < 0.35, `the longest answer is right ${Math.round(longest * 100)}% of the time`);
 });

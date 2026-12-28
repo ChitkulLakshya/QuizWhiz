@@ -1,0 +1,315 @@
+# easy
+What does this print?
+```python
+print(7 // 2, 7 % 2)
+```
+= 3 1
+- 3.5 1
+- 4 1
+- 3 0
+> `//` divides and rounds down. `%` gives the remainder.
+
+What does this print?
+```python
+print([1, 2, 3, 4][1:3])
+```
+= [2, 3]
+- [1, 2, 3]
+- [2, 3, 4]
+- [1, 2]
+> Slices start at the first index and stop before the second.
+
+What does this print?
+```python
+print('ab' * 3)
+```
+= ababab
+- ab3
+- ab ab ab
+- TypeError
+> Multiplying text repeats it.
+
+What does this print?
+```python
+print([n * n for n in range(4)])
+```
+= [0, 1, 4, 9]
+- [1, 4, 9, 16]
+- [0, 1, 4, 9, 16]
+- [0, 2, 4, 6]
+> `range(4)` gives 0, 1, 2 and 3.
+
+Which type can't be changed after it is created?
+= tuple
+- list
+- dict
+- set
+> Lists, dicts and sets can all be changed in place.
+
+What does this print?
+```python
+d = {'a': 1}
+print(d.get('b', 0))
+```
+= 0
+- None
+- KeyError
+- 1
+> `get` returns the fallback instead of raising an error.
+
+What does this print?
+```python
+print(len({1, 2, 2, 3}))
+```
+= 3
+- 4
+- 2
+- 1
+> A set keeps each value once.
+
+What does this print?
+```python
+print([1, 2, 3][-1])
+```
+= 3
+- 1
+- 2
+- IndexError
+> Negative indexes count from the end.
+
+What does this print?
+```python
+name = 'Ana'
+print(f'Hi {name}!')
+```
+= Hi Ana!
+- Hi {name}!
+- Hi name!
+- f'Hi Ana!'
+> The `f` turns on values inside braces.
+
+# medium
+What does this print?
+```python
+def add(x, items=[]):
+    items.append(x)
+    return items
+
+add(1)
+print(add(2))
+```
+= [1, 2]
+- [2]
+- [1]
+- [2, 1]
+> The default list is made once and shared. Use `items=None` and create the list inside.
+
+What does this print?
+```python
+a = [1, 2]
+b = a
+b += [3]
+print(a)
+```
+= [1, 2, 3]
+- [1, 2]
+- [1, 2, [3]]
+- [3]
+> `+=` changes a list in place, and both names point at it.
+
+What does this print?
+```python
+print(round(2.5), round(3.5))
+```
+= 2 4
+- 3 4
+- 2 3
+- 3 3
+> Python rounds halves to the nearest even number.
+
+What does this print?
+```python
+print(0.1 + 0.2 == 0.3)
+```
+= False
+- True
+- 0.3
+- None
+> Use `math.isclose` for decimals, or the `decimal` module for money.
+
+What does this print?
+```python
+nums = [3, 1, 2]
+print(nums.sort())
+```
+= None
+- [1, 2, 3]
+- [3, 1, 2]
+- [3, 2, 1]
+> `sort` changes the list and returns nothing. `sorted(nums)` returns a new list.
+
+What does this print?
+```python
+print([] or 'empty', [0] and 'full')
+```
+= empty full
+- [] full
+- empty [0]
+- True True
+> `or` and `and` return one of their values. A list with an item in it counts as true.
+
+What does this print?
+```python
+g = (n for n in range(3))
+print(sum(g), sum(g))
+```
+= 3 0
+- 3 3
+- 6 6
+- 0 3
+> A generator can be used once, so the second sum finds nothing left.
+
+What does this print?
+```python
+print(-7 // 2)
+```
+= -4
+- -3
+- -3.5
+- 3
+> Python rounds down towards minus infinity, not towards zero.
+
+What does a `with` block guarantee for a file?
+= It is closed even if an error occurs
+- It is saved every second
+- It is locked for other programs
+- It is read into memory at once
+> The object's exit code runs however the block ends.
+
+What does this print?
+```python
+x = 1
+def f():
+    x = 2
+f()
+print(x)
+```
+= 1
+- 2
+- None
+- UnboundLocalError
+> Assigning inside a function makes a new local name.
+
+What does this print?
+```python
+a, *b = [1, 2, 3]
+print(b)
+```
+= [2, 3]
+- 2
+- (2, 3)
+- [1, 2, 3]
+> The star collects everything that is left into a list.
+
+# hard
+What does this print?
+```python
+fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+```
+= [2, 2, 2]
+- [0, 1, 2]
+- [0, 0, 0]
+- [3, 3, 3]
+> Each function looks up `i` when called, and by then it is 2. `lambda i=i: i` keeps each value.
+
+What does this print?
+```python
+m = [[0] * 2] * 2
+m[0][0] = 1
+print(m)
+```
+= [[1, 0], [1, 0]]
+- [[1, 0], [0, 0]]
+- [[1, 1], [0, 0]]
+- [[1, 1], [1, 1]]
+> The outer list holds the same inner list twice.
+
+What does this print?
+```python
+def f():
+    try:
+        return 1
+    finally:
+        print(2)
+
+print(f())
+```
+= 2, then 1
+- 1, then 2
+- Only 1
+- Only 2
+> `finally` runs before the function hands back its value.
+
+What does this print?
+```python
+class A:
+    tags = []
+
+a, b = A(), A()
+a.tags.append('x')
+print(b.tags)
+```
+= ['x']
+- []
+- None
+- AttributeError
+> The list belongs to the class, so all instances share it.
+
+What does this print?
+```python
+print(True + True, isinstance(True, int))
+```
+= 2 True
+- 1 False
+- True True
+- 2 False
+> `bool` is a kind of `int`.
+
+Threads don't speed up a pure Python calculation in standard CPython. Why?
+= The interpreter lock lets one thread run Python code at a time
+- Threads share no memory
+- Python limits programs to one core for all work
+- Each thread starts its own interpreter, which costs more than it saves
+> Use processes for heavy calculation. Threads still help while waiting for files or networks. Special free-threaded builds remove the lock.
+
+What does this print?
+```python
+def gen():
+    x = yield 1
+    print(x)
+    yield 2
+
+g = gen()
+next(g)
+print(g.send('a'))
+```
+= a, then 2
+- 1, then a
+- None, then 2
+- a, then 1
+> `send` gives the paused `yield` its value and runs on to the next one.
+
+What does this print?
+```python
+t = ([1], 2)
+try:
+    t[0] += [3]
+except TypeError:
+    print(t)
+```
+= ([1, 3], 2)
+- ([1], 2)
+- ([3], 2)
+- [1, 3]
+> The list is extended first, and then storing it back in the tuple fails.

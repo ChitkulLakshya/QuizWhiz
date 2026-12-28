@@ -12,7 +12,9 @@ import { buzz } from '@/lib/preferences';
 import { cn } from '@/lib/utils';
 import type { Participant, Quiz } from '@/types/quiz';
 import { JoinForm } from './join-form';
-import { AnswerTile, Avatar, FullScreenMessage, GameLink, GetReady, Loading, PAGE_TITLE, Podium, QuestionStage, RESULT_TITLE, ResultStage, questionText, StandingsList, TimerBar } from './parts';
+import { AnswerTile, Avatar, FullScreenMessage, GameLink, GetReady, Loading, PAGE_TITLE, Podium, QuestionStage, RESULT_TITLE, ResultStage, StandingsList, TimerBar } from './parts';
+import { Inline, QuestionHeading } from './question-text';
+import { splitQuestion } from '@/lib/game/text';
 
 const ordinal = (n: number) => {
   const suffix = ['th', 'st', 'nd', 'rd'];
@@ -149,7 +151,7 @@ function Playing({ quiz, me }: { quiz: Quiz; me: Participant }) {
           <QuestionStage question={<>
             {live.doublePoints && <DoublePoints />}
             {!(asking && clock.leadLeft > 0) && <TimerBar timeLeft={asking ? clock.timeLeft : 0} limitSec={live.timeLimit} />}
-            <h1 className={questionText(live.questionText)}>{live.questionText}</h1>
+            <QuestionHeading text={live.questionText} />
           </>}>
             {asking && clock.leadLeft > 0 ? (
               <GetReady leadLeft={clock.leadLeft} />
@@ -187,9 +189,9 @@ function Playing({ quiz, me }: { quiz: Quiz; me: Participant }) {
             {result && me.rank && <p>You're in {ordinal(me.rank)} place</p>}
           </>}>
             <div>
-              <h2 className="text-white/60">{live.questionText}</h2>
-              <p className="mt-1 text-2xl font-medium tracking-tight lg:text-4xl">{live.options[quiz.reveal!.correctOptionIndex]}</p>
-              {quiz.reveal!.explanation && <p className="mt-2 max-w-prose text-white/60">{quiz.reveal!.explanation}</p>}
+              <h2 className="text-white/60"><Inline>{splitQuestion(live.questionText).prose}</Inline></h2>
+              <p className="mt-1 text-2xl font-medium tracking-tight lg:text-4xl"><Inline>{live.options[quiz.reveal!.correctOptionIndex]}</Inline></p>
+              {quiz.reveal!.explanation && <p className="mt-2 max-w-prose text-white/60"><Inline>{quiz.reveal!.explanation}</Inline></p>}
             </div>
             <StandingsList rows={quiz.standings ?? []} highlight={me.id} showGain />
           </ResultStage>

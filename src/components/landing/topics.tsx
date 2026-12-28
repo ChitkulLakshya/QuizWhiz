@@ -30,8 +30,8 @@ function useCount(target: number) {
 }
 
 /** Every topic, set as large words. Each one opens its quiz. */
-export function Topics({ topics }: { topics: TopicWord[] }) {
-  const total = topics.reduce((sum, t) => sum + t.size, 0);
+/** `total` counts a question once, even if several topics share it. */
+export function Topics({ topics, total }: { topics: TopicWord[]; total: number }) {
   const [over, setOver] = useState<TopicWord | null>(null);
   const count = useCount(over?.size ?? total);
 

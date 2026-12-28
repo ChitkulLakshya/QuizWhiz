@@ -34,6 +34,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/scoring.test.mjs tests/questions.test.mjs tests/editor.test.mjs tests/library.test.mjs",
     "library:fetch": "node scripts/library/fetch-opentdb.mjs && node scripts/library/fetch-wikidata.mjs",
+    "library:check": "node scripts/library/check-code.mjs",
     "library:build": "node scripts/library/build.mjs",
     "test:rules": "node --test tests/rules.test.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",

@@ -1,0 +1,191 @@
+# easy
+What is the median of 2, 3, 100?
+= 3
+- 35
+- 2
+- 50
+> The middle value once sorted. The one very large number doesn't affect it.
+
+Which chart suits a trend over time?
+= Line chart
+- Pie chart
+- Scatter plot
+- Histogram
+> The eye follows a line from left to right as time passes.
+
+Which chart shows how one numeric variable is distributed?
+= Histogram
+- Line chart
+- Pie chart
+- Stacked area chart
+> It counts how many values fall in each range.
+
+Income data has a few billionaires in it. Which average is more typical?
+= Median
+- Mean
+- Maximum
+- Sum
+> A few extreme values pull the mean far away from most people.
+
+What does a bar chart need so that lengths can be compared honestly?
+= An axis that starts at zero
+- Different colours for each bar
+- At least ten bars
+- A 3D effect
+> If the axis starts at 90, then 95 looks five times as large as 91.
+
+What does "correlation is not causation" warn about?
+= Two things moving together may share another cause
+- Correlation is always wrong
+- Causes can't be measured
+- A strong correlation needs at least a thousand data points
+> Ice cream sales and sunburn both rise with sunshine.
+
+In a spreadsheet, what does `$A$1` do when the formula is copied?
+= It keeps pointing at the same cell
+- It moves with the formula
+- It turns the value into dollars
+- It locks the cell from editing
+> The dollar signs fix the column and the row.
+
+What should you do first with a new data set?
+= Check rows, types, missing values and duplicates
+- Replace all missing values with the column's average
+- Build the final chart
+- Delete all outliers
+> Many surprising findings turn out to be errors in the data.
+
+A price rises from 80 to 100. What is the percentage increase?
+= 25%
+- 20%
+- 80%
+- 125%
+> The rise of 20 is compared with the starting value of 80.
+
+# medium
+What does a p-value of 0.03 mean?
+= Data this extreme would be rare if there were no effect
+- There is a 3% chance the effect is real
+- There is a 3% chance that the result happened because of a mistake
+- There is a 97% chance the result is right
+> It is calculated assuming no effect, so it can't be the probability of one.
+
+An A/B test is checked daily and stopped at the first significant result. What goes wrong?
+= False positives become much more likely
+- The test becomes too weak to find anything
+- Users see both versions
+- The averages can't be calculated
+> Fix the sample size beforehand or use a method made for repeated looks.
+
+A treatment is better in every group but worse overall. What is this called?
+= Simpson's paradox
+- Survivorship bias
+- The central limit theorem
+- Overfitting
+> It happens when the groups have different sizes in each option.
+
+Studying only successful startups to learn about success is an example of what?
+= Survivorship bias
+- Sampling error
+- Recall bias
+- The placebo effect
+> The ones that did the same and failed are missing from the data.
+
+What does the standard deviation measure?
+= How spread out values are around the mean
+- The middle value
+- The most common value
+- How far the largest value is from the smallest
+> It is in the same unit as the data, unlike the variance.
+
+An orders table is joined to a payments table and revenue doubles. What is the likely cause?
+= Some orders match several payments
+- The currency was converted twice
+- The join removed rows
+- Revenue was stored as text
+> Check the row count before and after each join.
+
+What does a 95% confidence interval that includes zero suggest for a difference?
+= The data doesn't rule out "no difference"
+- The difference is exactly zero
+- The test was done wrongly
+- There is a 95% chance that the difference is zero
+> A larger sample would narrow the interval.
+
+What makes users in an A/B test comparable?
+= Random assignment
+- Letting them choose a version
+- Testing one version per week
+- Using only new users in version B
+> Chance spreads both known and unknown differences evenly.
+
+A survey is emailed only to active users. What is the main problem?
+= Those who left are not represented
+- The answers can't be counted
+- Active users always lie
+- Email makes data anonymous
+> This is selection bias, and a larger sample won't fix it.
+
+What is a cohort analysis?
+= Following groups that started at the same time
+- Comparing two random groups
+- Splitting users by how much they spend in total
+- Predicting the next purchase
+> It shows whether newer users stay longer than older ones did.
+
+You drive to work at 30 km/h and back on the same road at 60 km/h. What is your average speed?
+= 40 km/h
+- 45 km/h
+- 50 km/h
+- 90 km/h
+> More time is spent at the slow speed. For 60 km each way it is 120 km in 3 hours.
+
+# hard
+What does the central limit theorem say?
+= Averages of large samples are roughly normally distributed
+- All large data sets are normally distributed
+- The mean always equals the median
+- A large enough sample contains every value of the population
+> The data itself can have almost any shape, as long as its variance is finite.
+
+A test finds 99% of cases and wrongly flags 1% of healthy people. One in 1,000 is ill. If you test positive, how likely are you to be ill?
+= About 9%
+- About 99%
+- About 50%
+- About 1%
+> Of 1,000 people, about 1 true positive stands beside about 10 false ones.
+
+What does statistical power tell you?
+= The chance of detecting an effect that exists
+- The chance that the effect is large
+- The chance of a false positive
+- The chance that a significant result is true
+> Low power means that "no significant result" says very little.
+
+You test 20 useless ideas at the 5% level. How many "wins" should you expect?
+= About one
+- None
+- About five
+- About ten
+> 20 times 0.05 is 1. Corrections such as Bonferroni deal with this.
+
+Sales fell after a price change in the same week that a competitor opened. What helps separate the two?
+= A comparable region without the price change
+- The same week of the year before, on its own
+- The average of both weeks
+- Removing the week from the data
+> Comparing the change in both regions is called difference-in-differences.
+
+A worst-performing group improves after training. Why might the training get undeserved credit?
+= Extreme results tend to move back to the average
+- The group was too large
+- The best group's results were measured by a different team
+- Averages can't go down
+> This is regression to the mean. A control group reveals it.
+
+Two groups have the same mean and variance. What can you conclude about their shapes?
+= Nothing for certain, so plot them
+- They are identical
+- Both are normally distributed
+- They have the same median
+> Anscombe's quartet shows four very different data sets with nearly the same summary numbers.

@@ -2,6 +2,7 @@
 // Usage: node scripts/library/build.mjs [topic ...]   (named topics are only reported, not written)
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { CACHE, OUT } from './shared.mjs';
+import { readRole } from './developer.mjs';
 import { seeded, shuffled } from './facts.mjs';
 import { plain, problemWith } from './quality.mjs';
 import { generate, recipeIds } from './recipes.mjs';
@@ -54,19 +55,28 @@ function copied({ opentdb = [], only }) {
     .filter((q, i, all) => all.findIndex((other) => plain(other.question) === plain(q.question) && plain(other.correct) === plain(q.correct)) === i);
 }
 
-const index = { packSize: PACK, topics: [] };
+/** Our own questions. A mistake here is ours to fix, so it stops the build. */
+function written(id) {
+  const questions = readRole(id);
+  for (const q of questions) if (problemWith(q)) throw new Error(`${q.skill}: ${problemWith(q)}: ${q.question}`);
+  return questions;
+}
+
+const index = { packSize: PACK, total: 0, topics: [] };
 if (!wanted.length) rmSync(OUT, { recursive: true, force: true });
+const everything = new Set(); // Some questions are in several topics.
 let total = 0;
 for (const topic of TOPICS) {
   if (wanted.length && !wanted.includes(topic.id)) continue;
   const made = recipeIds.includes(topic.id) ? generate(topic.id) : { questions: [], rejected: {} };
-  const sources = { w: balance(topic.id, made.questions), o: shuffled(copied(topic), seeded(`${topic.id}/copied`)) };
+  const sources = { w: balance(topic.id, made.questions), o: shuffled(copied(topic), seeded(`${topic.id}/copied`)), d: shuffled(written(topic.id), seeded(`${topic.id}/written`)) };
   const packs = [];
   const counts = { easy: 0, medium: 0, hard: 0 };
   for (const [source, questions] of Object.entries(sources)) {
     for (const level of LEVELS) {
       const list = questions.filter((q) => q.level === level);
       counts[level] += list.length;
+      for (const q of list) everything.add(`${q.question}|${q.correct}`);
       for (let i = 0; i < list.length; i += PACK) {
         const part = list.slice(i, i + PACK);
         const name = `${level}-${source}${i / PACK + 1}`;
@@ -81,7 +91,7 @@ for (const topic of TOPICS) {
   const count = counts.easy + counts.medium + counts.hard;
   total += count;
   index.topics.push({ id: topic.id, name: topic.name, group: topic.group, counts, packs });
-  console.log(`${topic.id}: ${count} (${sources.w.length} generated, ${sources.o.length} copied) easy ${counts.easy} medium ${counts.medium} hard ${counts.hard}`);
+  console.log(`${topic.id}: ${count} (${sources.w.length} generated, ${sources.o.length} copied, ${sources.d.length} written) easy ${counts.easy} medium ${counts.medium} hard ${counts.hard}`);
   if (wanted.length) {
     const kinds = {};
     for (const q of sources.w) (kinds[q.kind] ??= []).push(q);
@@ -93,6 +103,7 @@ for (const topic of TOPICS) {
   }
 }
 if (!wanted.length) {
+  index.total = everything.size;
   writeFileSync(`${OUT}/index.json`, JSON.stringify(index));
-  console.log(`Total: ${total} questions`);
+  console.log(`Total: ${total} questions, ${everything.size} different`);
 }

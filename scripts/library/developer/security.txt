@@ -1,0 +1,221 @@
+# easy
+What is phishing?
+= Tricking someone into giving away access or data
+- Guessing passwords with a program
+- Reading data that is sent over an open wireless network
+- Overloading a site with traffic
+> It targets people, which is why it works even against well-protected systems.
+
+What does two-factor authentication add?
+= A second kind of proof besides the password
+- A second, longer password
+- A second user account
+- A second encrypted copy of the data
+> A stolen password alone is then not enough.
+
+How should a site store passwords?
+= As salted hashes from a slow algorithm
+- Encrypted, with the key next to them
+- As plain text in a private table
+- As Base64 text
+> Good choices are Argon2id, scrypt and bcrypt.
+
+What does "least privilege" mean?
+= Give only the access that is needed
+- Give new staff full access for a week
+- Let the fewest people use the system
+- Remove all administrators
+> If an account is stolen, the damage stays small.
+
+What is ransomware?
+= Malware that locks files and demands payment
+- Software that shows adverts
+- Malware that copies files and sells them in secret
+- A fake security certificate
+> Offline backups that have been tested are the best way back.
+
+Is Base64 a form of encryption?
+= No, anyone can decode it
+- Yes, but a weak one
+- Yes, if the text is long
+- Only with a password
+> It is a way to write bytes as text. It has no key.
+
+What does a firewall do?
+= Allows or blocks network traffic by rules
+- Removes viruses from files
+- Encrypts a hard disk
+- Finds and repairs flaws in programs
+> It limits what can be reached, and does not fix flaws in what remains open.
+
+Why install security updates quickly?
+= Published fixes also show attackers the flaw
+- Old versions stop working at once
+- Updates erase stolen data
+- The maker's support ends when an update is published
+> Attacks on known flaws often start within days.
+
+# medium
+A comment containing a script runs in other visitors' browsers. What is this?
+= Stored cross-site scripting
+- SQL injection
+- Cross-site request forgery
+- Clickjacking
+> Escape output for the place it is shown in, and add a content security policy.
+
+Which of these prevents SQL injection properly?
+= Parameterised queries
+- Hiding error messages
+- Removing the word "DROP" from input
+- Limiting input to 100 characters
+> The database then treats the value as data, never as part of the command.
+
+What does cross-site request forgery abuse?
+= The browser sending cookies along automatically
+- The server accepting requests over plain HTTP
+- A missing database index
+- An outdated TLS version
+> `SameSite` cookies and anti-forgery tokens are the usual defences.
+
+Why add a unique salt to each password before hashing?
+= Equal passwords get different hashes
+- The hash becomes shorter
+- The password can be recovered
+- Hashing becomes faster
+> It also makes ready-made lookup tables useless.
+
+Which of these is unsuitable for storing passwords?
+= SHA-256 on its own
+- Argon2id
+- bcrypt
+- scrypt
+> It is designed to be fast, so an attacker can try billions of guesses per second.
+
+What does asymmetric encryption use?
+= A public key and a private key
+- One shared secret key
+- No key at all
+- A new key for every byte
+> Anyone can encrypt with the public key. Only the private key can decrypt.
+
+What is wrong with this page?
+```js show
+const url = new URL(location.href);
+const q = url.searchParams.get('q');
+results.innerHTML = 'Results for ' + q;
+```
+= A crafted link can run script on the page
+- `get` doesn't exist
+- `q` is always empty
+- The search text is sent to the server unencrypted
+> Use `textContent`, which never treats text as HTML.
+
+What is the flaw here?
+```python show
+path = '/files/' + request.args['name']
+return open(path).read()
+```
+= `../` can reach files outside the folder
+- `open` can't read text files
+- The file is never written
+- The file name is sent without being encrypted
+> This is path traversal. Resolve the path and check that it is still inside the folder.
+
+What does the server-side request forgery risk look like?
+= Your server fetches an address an attacker chose
+- A visitor reloads the page too often
+- An attacker uses your address to send requests to others
+- A browser caches a private page
+> It can reach internal services that the attacker can't. Allow only known hosts.
+
+What does a digital signature prove?
+= Who signed it, and that it wasn't changed
+- That the content is secret
+- That the content is true
+- Who may read it, and until which date
+> Signing does not hide anything. Encryption does that.
+
+A secret key was pushed to a public repository. What comes first?
+= Revoke the key and issue a new one
+- Delete the file in a new commit
+- Make the repository private
+- Rename the repository
+> It stays in the history, and bots find keys within minutes.
+
+What does an "insecure direct object reference" let an attacker do?
+= Open other users' records by changing an id
+- Read the source code of the page
+- Crash the browser
+- Guess the server's operating system
+> Check ownership on every request. Random ids alone aren't protection.
+
+# hard
+Why compare secret tokens with a constant-time function?
+= Response time could reveal how much matched
+- Normal comparison sometimes gives wrong results
+- It uses less memory
+- It hides the token in the logs
+> A normal comparison stops at the first difference.
+
+A login says "no such user" or "wrong password". What is the weakness?
+= Attackers can learn which accounts exist
+- Passwords are sent twice
+- Users can't reset passwords
+- Attackers can skip the password check
+> Use one message for both, and keep the response times alike.
+
+What does a content security policy mainly limit?
+= Where scripts and other content may come from
+- Who may sign in
+- How large a request may be
+- Which pages search engines may show to visitors
+> It is a second line of defence if an injection slips through.
+
+What is the correct first phase after confirming an active break-in?
+= Contain it, while keeping evidence
+- Wipe every machine
+- Announce the attacker's name
+- Wait to see what they do
+> Wiping too early destroys what you need to find the way in.
+
+What does "defence in depth" mean?
+= Several layers, so one failure isn't enough
+- One very strong outer wall
+- Hiding how the system works
+- Several teams, each guarding its own secret password
+> Assume that each single control will fail one day.
+
+Why is encryption without authentication (such as plain AES-CBC) risky?
+= Changes to the encrypted data go unnoticed
+- The key is visible in the output
+- It can be decoded without a key
+- Two users can never share the same key safely
+> Use an authenticated mode such as AES-GCM.
+
+What must never happen with AES-GCM?
+= Using the same nonce twice with one key
+- Using a 256-bit key
+- Sending the nonce along with the message
+- Encrypting an empty message
+> A repeated nonce reveals relations between messages and lets an attacker forge others.
+
+A dependency three levels down has a known flaw. What finds it automatically?
+= Software composition analysis
+- A penetration test of the login page
+- A stronger password policy
+- A web application firewall
+> `npm audit` is a simple example.
+
+What does the Log4Shell flaw teach about logging?
+= Even logged input can be dangerous if it is interpreted
+- Logs should never contain the time or the address of a request
+- Logging should be switched off
+- Only errors should be logged
+> The library looked up addresses written inside log messages, which let attackers run code.
+
+What is the point of threat modelling?
+= Finding likely attacks before building
+- Naming the attackers after an incident
+- Counting past incidents
+- Testing the speed of the firewall
+> Ask what you are building, what can go wrong, and what you will do about it.

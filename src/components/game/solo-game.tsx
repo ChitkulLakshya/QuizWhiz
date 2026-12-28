@@ -8,7 +8,8 @@ import { useGameSounds } from '@/hooks/use-game-sounds';
 import { buzz } from '@/lib/preferences';
 import type { NewQuestion, RoundResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
-import { AnswerTile, GameButton, Panel, QuestionStage, RESULT_TITLE, ResultStage, questionText, TimerBar } from './parts';
+import { AnswerTile, GameButton, Panel, QuestionStage, RESULT_TITLE, ResultStage, TimerBar } from './parts';
+import { Inline, QuestionHeading, QuestionInList } from './question-text';
 
 interface SoloGameProps {
   title: string;
@@ -96,10 +97,10 @@ export function SoloGame({ title, questions, onExit, onAgain }: SoloGameProps) {
                     <li key={i} className="flex gap-3">
                       {right ? <Check aria-label="Correct" className="mt-1 h-4 w-4 shrink-0 text-primary" strokeWidth={3} /> : <X aria-label="Incorrect" className="mt-1 h-4 w-4 shrink-0 text-[#ff4da6]" strokeWidth={3} />}
                       <div>
-                        <p className="font-medium">{q.questionText}</p>
-                        <p className="text-primary">{q.options[q.correctOptionIndex]}</p>
-                        {!right && <p className="text-white/60">{choices[i] === undefined ? 'You ran out of time' : `You chose ${q.options[choices[i]!]}`}</p>}
-                        {q.explanation && <p className="mt-1 text-white/60">{q.explanation}</p>}
+                        <QuestionInList text={q.questionText} />
+                        <p className="text-primary"><Inline>{q.options[q.correctOptionIndex]}</Inline></p>
+                        {!right && <p className="text-white/60">{choices[i] === undefined ? 'You ran out of time' : <>You chose <Inline>{q.options[choices[i]!]}</Inline></>}</p>}
+                        {q.explanation && <p className="mt-1 text-white/60"><Inline>{q.explanation}</Inline></p>}
                       </div>
                     </li>
                   );
@@ -110,12 +111,12 @@ export function SoloGame({ title, questions, onExit, onAgain }: SoloGameProps) {
         ) : (
           <QuestionStage question={<>
             <TimerBar timeLeft={timeLeft} limitSec={question.timeLimit} />
-            <h1 className={questionText(question.questionText)}>{question.questionText}</h1>
+            <QuestionHeading text={question.questionText} />
             <div role="status">
               {result && (
                 <div className="motion-safe:animate-in motion-safe:fade-in">
                   <p className={cn('text-xl font-medium', result.correct && 'text-primary')}>{result.correct ? `Correct, +${result.points.toLocaleString()} points` : choices[index] === undefined ? "Time's up" : 'Not this time'}</p>
-                  {question.explanation && <p className="mt-1 max-w-prose text-white/60">{question.explanation}</p>}
+                  {question.explanation && <p className="mt-1 max-w-prose text-white/60"><Inline>{question.explanation}</Inline></p>}
                 </div>
               )}
             </div>

@@ -1,0 +1,198 @@
+# easy
+Which HTTP method is meant for reading data without changing it?
+= `GET`
+- `POST`
+- `PUT`
+- `DELETE`
+> Browsers, caches and crawlers may repeat a GET at any time, so it must be safe.
+
+What does status code 404 mean?
+= The requested resource wasn't found
+- The server crashed
+- The resource exists, but you must sign in first
+- The request succeeded
+> Codes starting with 4 point to a problem with the request. Codes starting with 5 point to the server.
+
+Which status code fits a request that created a new record?
+= 201
+- 200
+- 301
+- 400
+> 201 means Created, and usually comes with the address of the new record.
+
+What does a 500 status tell the client?
+= Something failed on the server
+- The request was badly formed
+- The address has moved
+- Too many requests were sent
+> The client did nothing wrong, so it may be worth trying again later.
+
+What does the `Content-Type` header describe?
+= The format of the body
+- The size of the body
+- The age of the body
+- The language of the client
+> For example `application/json`.
+
+Which header tells the server which formats the client can handle?
+= `Accept`
+- `Host`
+- `Origin`
+- `Location`
+> The server can use it to choose between JSON and HTML, for example.
+
+In `/search?q=tea&page=2`, what is `page=2`?
+= A query parameter
+- A path parameter
+- A request header
+- A fragment
+> Query parameters follow the question mark and are joined with `&`.
+
+What does HTTPS add to HTTP?
+= Encryption and proof of the server's identity
+- Faster servers
+- Permission to use cookies
+- Protection from attacks such as SQL injection
+> It protects data on the way. A flaw in the site itself is still a flaw.
+
+What does "stateless" mean for an HTTP API?
+= Each request carries all it needs
+- The server stores no data at all
+- Responses never change
+- Clients can't send a body
+> Any server can then answer any request, which makes it easy to add more.
+
+# medium
+What is the difference between 401 and 403?
+= 401: not signed in. 403: signed in but not allowed
+- 401: not allowed. 403: not found
+- 401: server error. 403: client error
+- 401: wrong password. 403: too many failed attempts to sign in
+> 401 is officially called Unauthorized, but it is about who you are.
+
+Which method should be safe to send twice with the same effect as once?
+= `PUT`
+- `POST`
+- `PATCH`, in every case
+- Any method
+> This is called idempotent. `DELETE` and `GET` are too.
+
+A payment request times out and the client retries. What prevents a double charge?
+= An idempotency key sent with the request
+- A longer timeout
+- Sending it as `GET`
+- Checking the user's balance before each request
+> The server remembers the key and returns the first result instead of charging again.
+
+What does CORS control?
+= Which other sites' scripts may read a response
+- Which users may sign in
+- How long a response is cached
+- Which servers may connect to a database
+> It is enforced by browsers. Tools like curl ignore it, so it is no replacement for authentication.
+
+What triggers a CORS preflight request?
+= A cross-site request with a custom header or JSON body
+- Every request to the same site
+- An image loaded from another site
+- A cross-site `GET` request without any custom headers
+> The browser first asks with `OPTIONS` whether the real request is allowed.
+
+Which status fits a client that has sent too many requests?
+= 429
+- 409
+- 418
+- 503
+> `Retry-After` can tell the client how long to wait.
+
+What does `Cache-Control: no-store` mean?
+= Never keep a copy of this response
+- Keep a copy but check it first
+- Keep a copy for one day
+- Only shared caches may keep a copy
+> `no-cache` is the one that allows a copy but requires a check before use.
+
+What is an `ETag` used for?
+= Checking whether a cached copy is still current
+- Tracking a user between sites
+- Checking that a response wasn't changed on the way
+- Choosing a server
+> The client sends it back, and the server answers 304 if nothing changed.
+
+Page 500 of an offset-paginated list is slow. What scales better?
+= Cursor pagination, continuing after the last item seen
+- Returning the whole list at once
+- An index on the page number, so that each page is found at once
+- Sorting the list in the browser
+> A database must walk past every skipped row for an offset. A cursor on an indexed column jumps straight there.
+
+Which design fits REST best for cancelling order 42?
+= `POST /orders/42/cancel`
+- `GET /cancelOrder?id=42`
+- `GET /orders/42?action=cancel`
+- `POST /doEverything`
+> A `GET` must not change anything, since crawlers and link previews follow it.
+
+What do webhooks do?
+= Send your server a request when something happens
+- Let your server ask for news every minute
+- Keep a connection open for chat
+- Load pages from a cache
+> Check the signature and answer quickly, because senders retry.
+
+What is a 304 response?
+= Not modified: use your cached copy
+- Moved to a new address
+- The body is empty by mistake
+- The method isn't allowed
+> It saves bandwidth because the body is not sent again.
+
+# hard
+Requests to a failing service pile up and take your API down too. Which pattern helps?
+= A circuit breaker
+- A larger request body
+- Sticky sessions
+- Longer timeouts
+> After repeated failures it fails fast for a while, giving the other service time to recover.
+
+Why add random jitter to retry delays?
+= So clients don't all retry at the same moment
+- So attackers can't guess the delay
+- So retries finish sooner
+- So the server can tell the retries of each client apart
+> Without it, everyone who failed together comes back together.
+
+Which is a breaking change to a public JSON API?
+= Renaming a field
+- Adding an optional field to a response
+- Adding a new endpoint
+- Making a response faster
+> Existing clients read the old name. Add the new one, then retire the old one slowly.
+
+What does HTTP/2 allow that HTTP/1.1 effectively does not?
+= Many requests at once over one connection
+- Encrypted connections
+- Requests with a body
+- A server that can't close the connection
+> HTTP/1.1 answers in order on a connection, so browsers open several.
+
+Two people edit the same record and the later save overwrites the first. What prevents it?
+= A version check, such as `If-Match` with an ETag
+- A faster database
+- Saving with `POST` instead of `PUT`
+- Hiding the save button while a request is running
+> The second save is refused with 412, so that person can merge the changes.
+
+An endpoint starts a ten-minute report. What should it return?
+= 202 and an address to check progress
+- 200 after ten minutes
+- 500 so that the client retries
+- 301 to the finished report
+> 202 means Accepted. Long-held connections get cut by proxies and phones.
+
+When do server-sent events fit better than WebSockets?
+= When only the server sends updates
+- When both sides send constantly
+- When binary data is streamed both ways
+- When the client is offline
+> They run over plain HTTP and reconnect by themselves.

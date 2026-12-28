@@ -32,6 +32,8 @@ const UNSUITABLE = /\b(hentai|porn\w*|erotic\w*|sex\w*|rape\w*|genocide|holocaus
 /** Letters outside the Latin alphabet mean the English name is missing. */
 const FOREIGN = /[\u0370-\u1cff\u2e80-\uffdc]/;
 
+const CODE = /\n```\w+\n([\s\S]*?)\n```$/;
+
 /** Returns the reason a question must not be published, or null if it is fine. */
 export function problemWith({ question, correct, wrong }, { generated = false } = {}) {
   const options = [correct, ...wrong];
@@ -39,7 +41,9 @@ export function problemWith({ question, correct, wrong }, { generated = false } 
   if (!question?.trim() || options.some((o) => typeof o !== 'string' || !o.trim())) return 'empty';
   if (options.length !== 4 && !trueFalse) return 'option count';
   if (new Set(options.map((o) => o.trim().toLowerCase())).size !== options.length) return 'repeated option';
-  if (question.length > 260 || options.some((o) => o.length > 110)) return 'too long';
+  const code = question.match(CODE)?.[1].split('\n') ?? [];
+  if (code.length > 10 || code.some((line) => line.length > 48)) return 'too much code';
+  if (question.replace(CODE, '').length > 260 || options.some((o) => o.length > 110)) return 'too long';
   if (options.some((o) => /^Q\d+$/.test(o)) || /\bQ\d{3,}\b/.test(question)) return 'missing name';
   if (UNSUITABLE.test([question, ...options].join(' '))) return 'unsuitable';
   if (!generated) return null;

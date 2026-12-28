@@ -35,7 +35,7 @@ export function choosePacks(topic: LibraryTopic, level: Level, count: number, ra
   return [...chosen.keys()];
 }
 
-const opening = (question: string) => question.split(' ').slice(0, 4).join(' ');
+const opening = (question: string) => question.split(/\s+/).slice(0, 4).join(' ');
 
 /** Prefers questions this device hasn't seen, and avoids ten of the same kind in a row. */
 export function pickQuestions(stored: StoredQuestion[], count: number, seen: ReadonlySet<string>, random: () => number = Math.random): StoredQuestion[] {
